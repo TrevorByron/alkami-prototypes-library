@@ -17,6 +17,15 @@ export type SystemUpdate = {
 
 export const systemUpdates: SystemUpdate[] = [
   {
+    id: "2026-11-30-list-view",
+    date: "2026-11-30",
+    title: "List view for the library",
+    changes: [
+      { kind: "new", text: "Switch the library between cards and a stacked list with the two icons beside Sort. Your choice is remembered in this browser." },
+      { kind: "new", text: "List rows show the preview, name, owner and age, tags, comments and views, and the same Open, handoff, code and edit buttons as the cards." },
+    ],
+  },
+  {
     id: "2026-11-23-start-page",
     date: "2026-11-23",
     title: "Start page for each prototype",
