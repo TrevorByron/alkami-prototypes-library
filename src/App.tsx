@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, Route, Routes } from "react-router-dom";
-import { ArrowDownUp, Check, ChevronDown, ExternalLink, Eye, Hammer, LayoutGrid, MessageSquare, Pencil, Plus, RotateCcw, Search, Users } from "lucide-react";
+import { ArrowDownUp, Check, ChevronDown, ExternalLink, Eye, Hammer, LayoutGrid, List, MessageSquare, Pencil, Plus, RotateCcw, Search, Users } from "lucide-react";
 
 import { useAuth } from "@/auth/AuthProvider";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
@@ -91,6 +91,7 @@ function Library() {
   const { user } = useAuth();
   const [sort, setSort] = useState<LibrarySort>("newest");
   const [mineOnly, setMineOnly] = useState(false);
+  const [view, setView] = useLibraryView();
   const isMine = (prototype: PrototypeSummary) => Boolean(user && (prototype.owner_id === user.id || prototype.created_by === user.id));
   const matchesQuery = (prototype: PrototypeSummary) => `${prototype.name} ${prototype.url} ${prototype.owner_name} ${prototype.tags.map((id) => tagInfo(id)?.label ?? "").join(" ")}`.toLowerCase().includes(query.toLowerCase());
   // Selecting several tags shows prototypes that have any of them.
@@ -139,15 +140,44 @@ function Library() {
               {prototypeTags.map((tag) => { const selected = tagFilter.includes(tag.id); return <SelectionPill key={tag.id} selected={selected} title={tag.hint} onClick={() => setTagFilter((current) => selected ? current.filter((id) => id !== tag.id) : [...current, tag.id])}><span aria-hidden>{tag.emoji}</span>{tag.label}<span className={selected ? "text-marine-5" : "text-abyss-5"}>{tagCounts.get(tag.id)}</span></SelectionPill>; })}
             </div>
             {filtering ? <Button variant="ghost" onClick={() => { setQuery(""); setTagFilter([]); setMineOnly(false); }}>Clear filters</Button> : null}
-            <div className="ml-auto"><SortMenu sort={sort} onChange={setSort} /></div>
+            <div className="ml-auto flex items-center gap-2"><ViewToggle view={view} onChange={setView} /><SortMenu sort={sort} onChange={setSort} /></div>
           </div>
         </div>
 
-        {loading ? <SkeletonGrid /> : error ? <LibraryError message={error} onRetry={() => void refresh()} /> : visible.length ? <LibraryGroups prototypes={visible} onTagsChange={(id, tags) => patch(id, { tags })} /> : filtering ? <EmptySearch /> : <EmptyLibrary onAdd={() => setAddOpen(true)} />}
+        {loading ? <SkeletonGrid /> : error ? <LibraryError message={error} onRetry={() => void refresh()} /> : visible.length ? <LibraryGroups prototypes={visible} view={view} onTagsChange={(id, tags) => patch(id, { tags })} /> : filtering ? <EmptySearch /> : <EmptyLibrary onAdd={() => setAddOpen(true)} />}
       </main>
       <AddPrototypeDialog open={addOpen} onOpenChange={setAddOpen} onCreated={() => void refresh()} />
       {loading ? null : <GithubLinkPrompt prototypes={prototypes} onLinked={() => void refresh()} />}
       <PixelRunner />
+    </div>
+  );
+}
+
+type LibraryView = "grid" | "list";
+const libraryViewKey = "pim:library-view";
+
+// Cards or a stacked list, remembered in this browser. Storage can be blocked,
+// so reading and writing it never throws.
+function useLibraryView(): [LibraryView, (view: LibraryView) => void] {
+  const [view, setView] = useState<LibraryView>(() => {
+    try { return localStorage.getItem(libraryViewKey) === "list" ? "list" : "grid"; } catch { return "grid"; }
+  });
+  const change = (next: LibraryView) => {
+    setView(next);
+    try { localStorage.setItem(libraryViewKey, next); } catch { /* not remembered */ }
+  };
+  return [view, change];
+}
+
+// Two adjacent icon buttons that switch every group between cards and rows.
+function ViewToggle({ view, onChange }: { view: LibraryView; onChange: (view: LibraryView) => void }) {
+  const options: { id: LibraryView; label: string; icon: React.ReactNode }[] = [{ id: "grid", label: "Card view", icon: <LayoutGrid /> }, { id: "list", label: "List view", icon: <List /> }];
+  return (
+    <div className="flex" role="group" aria-label="Layout">
+      {options.map((option, index) => {
+        const selected = view === option.id;
+        return <button key={option.id} type="button" aria-pressed={selected} aria-label={option.label} title={option.label} onClick={() => onChange(option.id)} className={cn("inline-flex h-8 w-8 items-center justify-center border text-abyss-9 outline-none transition-colors focus-visible:z-10 focus-visible:ring-4 focus-visible:ring-marine-2 [&_svg]:h-4 [&_svg]:w-4", index === 0 ? "rounded-l border-r-0" : "rounded-r", selected ? "border-marine-5 bg-marine-0 text-marine-5" : "border-carbon-5 bg-abyss-0 hover:bg-carbon-1")}>{option.icon}</button>;
+      })}
     </div>
   );
 }
@@ -222,18 +252,18 @@ function ContributorsCard({ contributors }: { contributors: Contributor[] }) {
 // Prototypes from Prototyping in MANTL behave a little differently (they open
 // in a new tab with handoff and code links, and are archived at the source),
 // so they get their own group above everything added by hand.
-function LibraryGroups({ prototypes, onTagsChange }: { prototypes: PrototypeSummary[]; onTagsChange: (id: string, tags: string[]) => void }) {
+function LibraryGroups({ prototypes, view, onTagsChange }: { prototypes: PrototypeSummary[]; view: LibraryView; onTagsChange: (id: string, tags: string[]) => void }) {
   const mantl = prototypes.filter((prototype) => prototype.source === "mantl");
   const others = prototypes.filter((prototype) => prototype.source !== "mantl");
   return (
     <div className="space-y-10">
-      {mantl.length ? <LibraryGroup title="MANTL vibe codes" count={mantl.length} mark={<img src="/mantl-mark.svg" alt="" className="h-8 w-8 [image-rendering:pixelated]" />} onTagsChange={onTagsChange} description="Built in the real Console with Claude Code and shared from Prototyping in MANTL. Each preview is a clickable recording on a private GitHub site, so it opens in a new tab, beside its handoff notes and code." prototypes={mantl} /> : null}
-      {others.length ? <LibraryGroup onTagsChange={onTagsChange} title={mantl.length ? "All other prototypes" : "Prototypes"} count={others.length} description="Hosted prototypes added by hand: Claude artifacts, Replit apps and anything else with a link." prototypes={others} /> : null}
+      {mantl.length ? <LibraryGroup view={view} title="MANTL vibe codes" count={mantl.length} mark={<img src="/mantl-mark.svg" alt="" className="h-8 w-8 [image-rendering:pixelated]" />} onTagsChange={onTagsChange} description="Built in the real Console with Claude Code and shared from Prototyping in MANTL. Each preview is a clickable recording on a private GitHub site, so it opens in a new tab, beside its handoff notes and code." prototypes={mantl} /> : null}
+      {others.length ? <LibraryGroup view={view} onTagsChange={onTagsChange} title={mantl.length ? "All other prototypes" : "Prototypes"} count={others.length} description="Hosted prototypes added by hand: Claude artifacts, Replit apps and anything else with a link." prototypes={others} /> : null}
     </div>
   );
 }
 
-function LibraryGroup({ title, count, description, mark, prototypes, onTagsChange }: { title: string; count: number; description: string; mark?: React.ReactNode; prototypes: PrototypeSummary[]; onTagsChange: (id: string, tags: string[]) => void }) {
+function LibraryGroup({ title, count, description, mark, prototypes, view, onTagsChange }: { view: LibraryView; title: string; count: number; description: string; mark?: React.ReactNode; prototypes: PrototypeSummary[]; onTagsChange: (id: string, tags: string[]) => void }) {
   return (
     <section aria-label={title}>
       <div className="mb-4 flex items-start gap-3 border-b-2 border-carbon-2 pb-3">
@@ -243,14 +273,16 @@ function LibraryGroup({ title, count, description, mark, prototypes, onTagsChang
           <p className="mt-0.5 text-sm text-abyss-5">{description}</p>
         </div>
       </div>
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{prototypes.map((prototype) => <PrototypeCard key={prototype.id} prototype={prototype} related={prototypes} onTagsChange={(tags) => onTagsChange(prototype.id, tags)} />)}</div>
+      {view === "list"
+        ? <Card className="divide-y-2 divide-carbon-2">{prototypes.map((prototype) => <PrototypeRow key={prototype.id} prototype={prototype} related={prototypes} onTagsChange={(tags) => onTagsChange(prototype.id, tags)} />)}</Card>
+        : <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{prototypes.map((prototype) => <PrototypeCard key={prototype.id} prototype={prototype} related={prototypes} onTagsChange={(tags) => onTagsChange(prototype.id, tags)} />)}</div>}
     </section>
   );
 }
 
-function PrototypeCard({ prototype, related = [], onTagsChange }: { prototype: PrototypeSummary; related?: PrototypeSummary[]; onTagsChange: (tags: string[]) => void }) {
+// What a library card and a list row both need to know about a prototype.
+function usePrototypeFacts(prototype: PrototypeSummary, related: PrototypeSummary[]) {
   const { user } = useAuth();
-  const [editOpen, setEditOpen] = useState(false);
   // Owners (and the member who added it) can edit details straight from the gallery.
   const owned = Boolean(user && (user.id === prototype.owner_id || user.id === prototype.created_by));
   const platform = detectPlatform(prototype.url, prototype.embed_mode);
@@ -271,6 +303,12 @@ function PrototypeCard({ prototype, related = [], onTagsChange }: { prototype: P
   // site, its handoff notes and its code in new tabs, and its name and
   // comments link lead to its page for the conversation.
   const newTabOnly = opensInNewTabOnly(prototype);
+  return { owned, platform, viewerUrl, comments, unread, views, isNew, basedOn, parent, parentUrl, newTabOnly };
+}
+
+function PrototypeCard({ prototype, related = [], onTagsChange }: { prototype: PrototypeSummary; related?: PrototypeSummary[]; onTagsChange: (tags: string[]) => void }) {
+  const [editOpen, setEditOpen] = useState(false);
+  const { owned, platform, viewerUrl, comments, unread, views, isNew, basedOn, parent, parentUrl, newTabOnly } = usePrototypeFacts(prototype, related);
   // The card no longer clips (its keycaps' tooltips rise above it), so the preview rounds its own top corners.
   const previewClass = "relative block h-44 overflow-hidden rounded-t-[6px] border-b-2 border-carbon-2 bg-carbon-1 focus-visible:outline-none";
   const preview = <>
@@ -306,6 +344,56 @@ function PrototypeCard({ prototype, related = [], onTagsChange }: { prototype: P
       </div>
       <EditDetailsLauncher prototype={prototype} open={editOpen} onOpenChange={setEditOpen} />
     </Card>
+  );
+}
+
+// The same prototype as a row, for scanning many at once: a small preview, the
+// name with who and when, its tags, activity, and the same ways in as the card.
+// The thumbnail is a still image or a plain tile (never a live frame), so a long
+// list stays light. On a narrow screen the tags hide and the actions wrap below.
+function PrototypeRow({ prototype, related = [], onTagsChange }: { prototype: PrototypeSummary; related?: PrototypeSummary[]; onTagsChange: (tags: string[]) => void }) {
+  const [editOpen, setEditOpen] = useState(false);
+  const { owned, viewerUrl, comments, unread, views, isNew, basedOn, parent, parentUrl, newTabOnly } = usePrototypeFacts(prototype, related);
+  const thumbnail = thumbnailOf(prototype);
+  const thumbClass = "relative block h-[58px] w-[104px] shrink-0 overflow-hidden rounded-md border-2 border-carbon-2 bg-carbon-1 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-marine-2";
+  const thumb = <>
+    {isNew ? <span className="pixel-notch absolute left-1 top-1 z-10 bg-tiaga-6 px-1 font-pixel text-[10px] leading-4 text-abyss-0">New</span> : null}
+    {thumbnail ? <img src={thumbnail} alt="" loading="lazy" className={cn("h-full w-full object-cover", prototype.custom_thumbnail_url ? "object-center" : "object-left-top")} /> : <div className={cn("flex h-full w-full items-center justify-center", prototype.source === "mantl" ? "canvas-dark" : "text-abyss-5")}>{prototype.source === "mantl" ? <img src="/mantl-mark.svg" alt="" className="h-6 w-6 [image-rendering:pixelated]" /> : <LayoutGrid className="h-5 w-5" />}</div>}
+  </>;
+  const tags = prototype.tags.map((id) => tagInfo(id)).filter((tag): tag is NonNullable<ReturnType<typeof tagInfo>> => Boolean(tag));
+
+  return (
+    <div className="group flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3 hover:bg-carbon-0 focus-within:bg-carbon-0">
+      {newTabOnly
+        ? <a href={launchUrl(prototype)} target="_blank" rel="noopener noreferrer" className={thumbClass} aria-label={`Open ${prototype.name} in a new tab`}>{thumb}</a>
+        : <Link to={viewerUrl} className={thumbClass} aria-label={`Open ${prototype.name}`}>{thumb}</Link>}
+      <div className="flex min-w-0 flex-1 basis-48 flex-col gap-0.5">
+        <h3 className="truncate text-base leading-5 text-abyss-9"><Link to={viewerUrl} className="hover:text-marine-5 hover:underline focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-marine-2">{prototype.name}</Link></h3>
+        <div className="flex min-w-0 items-center gap-1.5 text-xs text-abyss-5">
+          <UserAvatar id={prototype.owner_id} name={prototype.owner_name} className="h-5 w-5 text-[10px]" />
+          <span className="truncate" title={prototype.source === "mantl" && prototype.source_meta?.author ? `Shared from GitHub as ${prototype.source_meta.author}` : undefined}>{displayName(prototype.owner_name)}</span>
+          <span aria-hidden>·</span>
+          <span className="shrink-0">{formatRelativeTime(prototype.updated_at)}</span>
+        </div>
+        {basedOn ? <p className="truncate text-xs text-abyss-5">Based on {parent ? <Link to={parentUrl!} className="text-marine-5 hover:underline">{parent.name}</Link> : parentUrl ? <a href={parentUrl} target="_blank" rel="noopener noreferrer" className="text-marine-5 hover:underline">{basedOn}</a> : basedOn}</p> : null}
+      </div>
+      <div className="hidden w-40 shrink-0 flex-wrap gap-1 lg:flex" aria-label={tags.length ? "Tags" : undefined}>
+        {tags.map((tag) => <span key={tag.id} className="inline-flex h-6 items-center gap-1 whitespace-nowrap rounded border border-carbon-5 bg-abyss-0 px-2 text-xs text-abyss-9" title={tag.hint}><span aria-hidden>{tag.emoji}</span>{tag.label}</span>)}
+      </div>
+      <div className="flex w-28 shrink-0 flex-col gap-1 text-xs text-abyss-5">
+        {comments || newTabOnly ? <Link to={viewerUrl} className="flex items-center gap-1 hover:text-marine-5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-marine-2" aria-label={`${comments} comments${unread ? `, ${unread} new` : ""}`}><MessageSquare className="h-3.5 w-3.5" />{comments}{unread ? <span className="pixel-notch bg-marine-5 px-1 text-[10px] leading-4 text-abyss-0">{unread} new</span> : null}</Link> : null}
+        {views ? <span className="flex items-center gap-1" title={`${views} ${views === 1 ? "person has" : "people have"} opened this`}><Eye className="h-3.5 w-3.5" />{views}</span> : null}
+      </div>
+      <div className="flex shrink-0 items-center gap-2 [&_svg]:!h-4 [&_svg]:!w-4">
+        {owned ? <Button variant="ghost" size="sm" className="min-h-7 px-2" aria-label={`Edit details for ${prototype.name}`} title="Edit details" onClick={() => setEditOpen(true)}><Pencil /></Button> : null}
+        {newTabOnly ? <span className="[&_button]:min-h-7 [&_button]:px-2"><TagButton prototypeId={prototype.id} tags={prototype.tags} onChange={onTagsChange} /></span> : null}
+        {newTabOnly ? <NewTabLinks prototype={prototype} /> : <>
+          <Button asChild><Link to={viewerUrl}>Open</Link></Button>
+          <Button asChild variant="outline"><a href={launchUrl(prototype)} target="_blank" rel="noopener noreferrer"><ExternalLink />New tab</a></Button>
+        </>}
+      </div>
+      <EditDetailsLauncher prototype={prototype} open={editOpen} onOpenChange={setEditOpen} />
+    </div>
   );
 }
 
