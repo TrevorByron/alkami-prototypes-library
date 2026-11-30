@@ -381,10 +381,10 @@ function PrototypeRow({ prototype, related = [], onTagsChange }: { prototype: Pr
         {tags.map((tag) => <span key={tag.id} className="inline-flex h-6 items-center gap-1 whitespace-nowrap rounded border border-carbon-5 bg-abyss-0 px-2 text-xs text-abyss-9" title={tag.hint}><span aria-hidden>{tag.emoji}</span>{tag.label}</span>)}
       </div>
       <div className="flex w-28 shrink-0 flex-col gap-1 text-xs text-abyss-5">
-        {comments || newTabOnly ? <Link to={viewerUrl} className="flex items-center gap-1 hover:text-marine-5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-marine-2" aria-label={`${comments} comments${unread ? `, ${unread} new` : ""}`}><MessageSquare className="h-3.5 w-3.5" />{comments}{unread ? <span className="pixel-notch bg-marine-5 px-1 text-[10px] leading-4 text-abyss-0">{unread} new</span> : null}</Link> : null}
-        {views ? <span className="flex items-center gap-1" title={`${views} ${views === 1 ? "person has" : "people have"} opened this`}><Eye className="h-3.5 w-3.5" />{views}</span> : null}
+        {comments || newTabOnly ? <Link to={viewerUrl} className="flex items-center gap-1 hover:text-marine-5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-marine-2" aria-label={`${comments} comments${unread ? `, ${unread} new` : ""}`}><MessageSquare className="h-3.5 w-3.5" />{comments}{unread ? <span className="pixel-notch bg-marine-5 px-1 text-[10px] leading-4 text-abyss-0">{unread} new</span> : null}</Link> : <span className="invisible flex items-center gap-1" aria-hidden><MessageSquare className="h-3.5 w-3.5" />0</span>}
+        {views ? <span className="flex items-center gap-1" title={`${views} ${views === 1 ? "person has" : "people have"} opened this`}><Eye className="h-3.5 w-3.5" />{views}</span> : <span className="invisible flex items-center gap-1" aria-hidden><Eye className="h-3.5 w-3.5" />0</span>}
       </div>
-      <div className="flex shrink-0 items-center gap-2 [&_svg]:!h-4 [&_svg]:!w-4">
+      <div className="flex shrink-0 items-center gap-2 lg:w-[22rem] lg:justify-end [&_svg]:!h-4 [&_svg]:!w-4">
         {owned ? <Button variant="ghost" size="sm" className="min-h-7 px-2" aria-label={`Edit details for ${prototype.name}`} title="Edit details" onClick={() => setEditOpen(true)}><Pencil /></Button> : null}
         {newTabOnly ? <span className="[&_button]:min-h-7 [&_button]:px-2"><TagButton prototypeId={prototype.id} tags={prototype.tags} onChange={onTagsChange} /></span> : null}
         {newTabOnly ? <NewTabLinks prototype={prototype} /> : <>
