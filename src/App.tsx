@@ -363,11 +363,11 @@ function PrototypeRow({ prototype, related = [], onTagsChange }: { prototype: Pr
   const tags = prototype.tags.map((id) => tagInfo(id)).filter((tag): tag is NonNullable<ReturnType<typeof tagInfo>> => Boolean(tag));
 
   return (
-    <div className="group flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3 hover:bg-carbon-0 focus-within:bg-carbon-0">
+    <div className="group flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3 sm:flex-nowrap hover:bg-carbon-0 focus-within:bg-carbon-0">
       {newTabOnly
         ? <a href={launchUrl(prototype)} target="_blank" rel="noopener noreferrer" className={thumbClass} aria-label={`Open ${prototype.name} in a new tab`}>{thumb}</a>
         : <Link to={viewerUrl} className={thumbClass} aria-label={`Open ${prototype.name}`}>{thumb}</Link>}
-      <div className="flex min-w-0 flex-1 basis-48 flex-col gap-0.5">
+      <div className="flex min-w-0 flex-1 basis-32 flex-col gap-0.5 sm:basis-48">
         <h3 className="truncate text-base leading-5 text-abyss-9"><Link to={viewerUrl} className="hover:text-marine-5 hover:underline focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-marine-2">{prototype.name}</Link></h3>
         <div className="flex min-w-0 items-center gap-1.5 text-xs text-abyss-5">
           <UserAvatar id={prototype.owner_id} name={prototype.owner_name} className="h-5 w-5 text-[10px]" />
@@ -383,11 +383,11 @@ function PrototypeRow({ prototype, related = [], onTagsChange }: { prototype: Pr
           {index === 1 && tags.length > 2 ? <span tabIndex={0} className="inline-flex h-6 shrink-0 items-center rounded border border-carbon-5 bg-carbon-1 px-2 text-xs text-abyss-5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-marine-2" title={tags.slice(2).map((tag) => tag.label).join(", ")} aria-label={`${tags.length - 2} more tags: ${tags.slice(2).map((tag) => tag.label).join(", ")}`}>+{tags.length - 2}</span> : null}
         </div>)}
       </div>
-      <div className="flex w-28 shrink-0 flex-col gap-1 text-xs text-abyss-5">
+      <div className="hidden shrink-0 flex-col gap-1 text-xs text-abyss-5 max-sm:flex md:flex md:w-28">
         {comments || newTabOnly ? <Link to={viewerUrl} className="flex items-center gap-1 hover:text-marine-5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-marine-2" aria-label={`${comments} comments${unread ? `, ${unread} new` : ""}`}><MessageSquare className="h-3.5 w-3.5" />{comments}{unread ? <span className="pixel-notch bg-marine-5 px-1 text-[10px] leading-4 text-abyss-0">{unread} new</span> : null}</Link> : <span className="invisible flex items-center gap-1" aria-hidden><MessageSquare className="h-3.5 w-3.5" />0</span>}
-        {views ? <span className="flex items-center gap-1" title={`${views} ${views === 1 ? "person has" : "people have"} opened this`}><Eye className="h-3.5 w-3.5" />{views}</span> : <span className="invisible flex items-center gap-1" aria-hidden><Eye className="h-3.5 w-3.5" />0</span>}
+        {views ? <span className="hidden items-center gap-1 md:flex" title={`${views} ${views === 1 ? "person has" : "people have"} opened this`}><Eye className="h-3.5 w-3.5" />{views}</span> : <span className="invisible hidden items-center gap-1 md:flex" aria-hidden><Eye className="h-3.5 w-3.5" />0</span>}
       </div>
-      <div className="flex shrink-0 items-center gap-2 max-lg:w-full max-lg:pl-[120px] lg:w-[22rem] lg:justify-end [&_svg]:!h-4 [&_svg]:!w-4">
+      <div className="flex shrink-0 items-center gap-2 max-sm:w-full max-sm:pl-[120px] sm:ml-auto sm:justify-end md:w-[20rem] lg:w-[22rem] [&_svg]:!h-4 [&_svg]:!w-4">
         {owned ? <Button variant="ghost" size="sm" className="min-h-7 px-2" aria-label={`Edit details for ${prototype.name}`} title="Edit details" onClick={() => setEditOpen(true)}><Pencil /></Button> : null}
         {newTabOnly ? <span className="[&_button]:min-h-7 [&_button]:px-2"><TagButton prototypeId={prototype.id} tags={prototype.tags} onChange={onTagsChange} /></span> : null}
         {newTabOnly ? <NewTabLinks prototype={prototype} /> : <>
