@@ -377,8 +377,11 @@ function PrototypeRow({ prototype, related = [], onTagsChange }: { prototype: Pr
         </div>
         {basedOn ? <p className="truncate text-xs text-abyss-5">Based on {parent ? <Link to={parentUrl!} className="text-marine-5 hover:underline">{parent.name}</Link> : parentUrl ? <a href={parentUrl} target="_blank" rel="noopener noreferrer" className="text-marine-5 hover:underline">{basedOn}</a> : basedOn}</p> : null}
       </div>
-      <div className="hidden w-40 shrink-0 flex-wrap gap-1 lg:flex" aria-label={tags.length ? "Tags" : undefined}>
-        {tags.map((tag) => <span key={tag.id} className="inline-flex h-6 items-center gap-1 whitespace-nowrap rounded border border-carbon-5 bg-abyss-0 px-2 text-xs text-abyss-9" title={tag.hint}><span aria-hidden>{tag.emoji}</span>{tag.label}</span>)}
+      <div className="hidden w-52 shrink-0 flex-col items-start gap-1 lg:flex" aria-label={tags.length ? "Tags" : undefined}>
+        {tags.slice(0, 2).map((tag, index) => <div key={tag.id} className="flex max-w-full items-center gap-1">
+          <span className="inline-flex h-6 min-w-0 items-center gap-1 whitespace-nowrap rounded border border-carbon-5 bg-abyss-0 px-2 text-xs text-abyss-9" title={tag.hint}><span aria-hidden>{tag.emoji}</span>{tag.label}</span>
+          {index === 1 && tags.length > 2 ? <span tabIndex={0} className="inline-flex h-6 shrink-0 items-center rounded border border-carbon-5 bg-carbon-1 px-2 text-xs text-abyss-5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-marine-2" title={tags.slice(2).map((tag) => tag.label).join(", ")} aria-label={`${tags.length - 2} more tags: ${tags.slice(2).map((tag) => tag.label).join(", ")}`}>+{tags.length - 2}</span> : null}
+        </div>)}
       </div>
       <div className="flex w-28 shrink-0 flex-col gap-1 text-xs text-abyss-5">
         {comments || newTabOnly ? <Link to={viewerUrl} className="flex items-center gap-1 hover:text-marine-5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-marine-2" aria-label={`${comments} comments${unread ? `, ${unread} new` : ""}`}><MessageSquare className="h-3.5 w-3.5" />{comments}{unread ? <span className="pixel-notch bg-marine-5 px-1 text-[10px] leading-4 text-abyss-0">{unread} new</span> : null}</Link> : <span className="invisible flex items-center gap-1" aria-hidden><MessageSquare className="h-3.5 w-3.5" />0</span>}
