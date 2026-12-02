@@ -17,6 +17,15 @@ export type SystemUpdate = {
 
 export const systemUpdates: SystemUpdate[] = [
   {
+    id: "2026-12-02-last-updated",
+    date: "2026-12-02",
+    title: "Last updated on prototypes",
+    changes: [
+      { kind: "new", text: "Cards and list rows now say “Updated 3 days ago”, with the exact date and time when you hover. A prototype’s page shows the full date and time." },
+      { kind: "improved", text: "Last updated means a re-publish: a re-share from MANTL, or a changed link or start page. Editing tags, a thumbnail or a description no longer moves it." },
+    ],
+  },
+  {
     id: "2026-11-30-list-view",
     date: "2026-11-30",
     title: "List view for the library",
