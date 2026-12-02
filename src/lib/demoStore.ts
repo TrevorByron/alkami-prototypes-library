@@ -77,7 +77,7 @@ export function getDemoPrototype(id: string) {
 
 export function createDemoPrototype(input: { name: string; url: string; description: string | null; owner_id: string; owner_slack_id: string | null; owner_name: string; slack_channel_id: string | null; slack_channel_name: string | null; embed_mode: "live" | "new_tab"; embed_reason: string; favicon_url: string | null; tags: string[]; surface?: PrototypeSurfaceId | null; }) {
   const timestamp = now();
-  const prototype: PrototypeSummary = { id: crypto.randomUUID(), ...input, source: "manual", source_key: null, source_meta: null, archived_at: null, thumbnail_url: null, created_by: demoProfile.id, created_at: timestamp, updated_at: timestamp, open_comment_count: 0 };
+  const prototype: PrototypeSummary = { id: crypto.randomUUID(), ...input, source: "manual", source_key: null, source_meta: null, archived_at: null, thumbnail_url: null, created_by: demoProfile.id, created_at: timestamp, updated_at: timestamp, last_published_at: timestamp, open_comment_count: 0 };
   write(prototypesKey, [...read<PrototypeSummary>(prototypesKey), prototype]);
   return prototype;
 }
@@ -86,8 +86,13 @@ export function updateDemoPrototypeTags(id: string, tags: string[]) {
   write(prototypesKey, read<PrototypeSummary>(prototypesKey).map((prototype) => prototype.id === id ? { ...prototype, tags, updated_at: now() } : prototype));
 }
 
+// Like the database trigger: only a changed link or start page counts as re-publishing.
+function republished(prototype: PrototypeSummary, fields: Partial<PrototypeSummary>) {
+  return ("url" in fields && fields.url !== prototype.url) || ("start_path" in fields && fields.start_path !== prototype.start_path);
+}
+
 export function updateDemoPrototype(id: string, fields: Partial<PrototypeSummary>) {
-  write(prototypesKey, read<PrototypeSummary>(prototypesKey).map((prototype) => prototype.id === id ? { ...prototype, ...fields, thumbnail_changes: (prototype.thumbnail_changes ?? 0) + (fields.custom_thumbnail_url && fields.custom_thumbnail_url !== prototype.custom_thumbnail_url ? 1 : 0), updated_at: now() } : prototype));
+  write(prototypesKey, read<PrototypeSummary>(prototypesKey).map((prototype) => prototype.id === id ? { ...prototype, ...fields, thumbnail_changes: (prototype.thumbnail_changes ?? 0) + (fields.custom_thumbnail_url && fields.custom_thumbnail_url !== prototype.custom_thumbnail_url ? 1 : 0), updated_at: now(), ...(republished(prototype, fields) ? { last_published_at: now() } : {}) } : prototype));
 }
 
 export function deleteDemoPrototype(id: string) {
@@ -170,7 +175,7 @@ export function seedDemoProfile() {
   const base = { description: null, owner_slack_id: null, slack_channel_id: null, slack_channel_name: null, embed_reason: "Placeholder data", favicon_url: null, archived_at: null, thumbnail_url: null, open_comment_count: 0 };
   const proto = (id: string, name: string, url: string, owner: "demo-user" | "demo-owner", tags: string[], daysAgo: number, extra: Partial<PrototypeSummary> = {}): PrototypeSummary => ({
     ...base, id, name, url, tags, owner_id: owner === "demo-user" ? demoProfile.id : "demo-owner", owner_name: owner === "demo-user" ? demoProfile.name : "Demo owner",
-    embed_mode: "new_tab", source: "manual", source_key: null, source_meta: null, created_by: owner === "demo-user" ? demoProfile.id : "demo-owner", created_at: day(daysAgo), updated_at: day(daysAgo), ...extra,
+    embed_mode: "new_tab", source: "manual", source_key: null, source_meta: null, created_by: owner === "demo-user" ? demoProfile.id : "demo-owner", created_at: day(daysAgo), updated_at: day(daysAgo), last_published_at: day(daysAgo), ...extra,
   });
 
   const prototypes: PrototypeSummary[] = [

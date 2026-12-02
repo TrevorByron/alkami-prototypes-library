@@ -30,6 +30,8 @@ export type PrototypeSummary = {
   custom_thumbnail_url?: string | null;
   /** How many times a custom thumbnail has been set (kept by a database trigger). */
   thumbnail_changes?: number;
+  /** When the prototype was last re-published; unset until the last-published migration is applied. */
+  last_published_at?: string | null;
   /** Added to url when launching, so people land on the prototype (see startPath.ts). */
   start_path?: string | null;
   created_by: string;

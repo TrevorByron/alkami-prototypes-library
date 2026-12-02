@@ -34,6 +34,7 @@ import { detectPlatform, opensInNewTabOnly } from "@/lib/platforms";
 import { displayName } from "@/lib/names";
 import { prototypeTags, tagInfo } from "@/lib/tags";
 import { EditDetailsLauncher } from "@/components/EditDetailsDialog";
+import { formatExact, lastUpdatedAt } from "@/lib/lastUpdated";
 import { launchUrl } from "@/lib/startPath";
 import { thumbnailOf } from "@/lib/thumbnails";
 import { cn } from "@/lib/utils";
@@ -333,7 +334,7 @@ function PrototypeCard({ prototype, related = [], onTagsChange }: { prototype: P
           <UserAvatar id={prototype.owner_id} name={prototype.owner_name} className="h-5 w-5 text-[10px]" />
           <span className="truncate" title={prototype.source === "mantl" && prototype.source_meta?.author ? `Shared from GitHub as ${prototype.source_meta.author}` : undefined}>{displayName(prototype.owner_name)}</span>
           <span aria-hidden>·</span>
-          <span className="shrink-0">{formatRelativeTime(prototype.updated_at)}</span>
+          <span className="shrink-0" title={`Last updated ${formatExact(lastUpdatedAt(prototype))}`}>Updated {formatRelativeTime(lastUpdatedAt(prototype))}</span>
           {comments || newTabOnly ? <><span aria-hidden>·</span><Link to={viewerUrl} className="flex shrink-0 items-center gap-1 hover:text-marine-5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-marine-2" aria-label={`${comments} comments${unread ? `, ${unread} new` : ""}`}><MessageSquare className="h-3.5 w-3.5" />{comments}{unread ? <span className="pixel-notch bg-marine-5 px-1 text-[10px] leading-4 text-abyss-0">{unread} new</span> : null}</Link></> : null}
           {views ? <><span aria-hidden>·</span><span className="flex shrink-0 items-center gap-1" title={`${views} ${views === 1 ? "person has" : "people have"} opened this`}><Eye className="h-3.5 w-3.5" />{views}</span></> : null}
         </div>
@@ -376,7 +377,7 @@ function PrototypeRow({ prototype, related = [], onTagsChange }: { prototype: Pr
           <UserAvatar id={prototype.owner_id} name={prototype.owner_name} className="h-5 w-5 text-[10px]" />
           <span className="truncate" title={prototype.source === "mantl" && prototype.source_meta?.author ? `Shared from GitHub as ${prototype.source_meta.author}` : undefined}>{displayName(prototype.owner_name)}</span>
           <span aria-hidden>·</span>
-          <span className="shrink-0">{formatRelativeTime(prototype.updated_at)}</span>
+          <span className="shrink-0" title={`Last updated ${formatExact(lastUpdatedAt(prototype))}`}>Updated {formatRelativeTime(lastUpdatedAt(prototype))}</span>
         </div>
         {basedOn ? <p className="truncate text-xs text-abyss-5">Based on {parent ? <Link to={parentUrl!} className="text-marine-5 hover:underline">{parent.name}</Link> : parentUrl ? <a href={parentUrl} target="_blank" rel="noopener noreferrer" className="text-marine-5 hover:underline">{basedOn}</a> : basedOn}</p> : null}
       </div>
