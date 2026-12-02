@@ -28,6 +28,7 @@ import { type Contributor, useContributors } from "@/hooks/useContributors";
 import { usePrototypes } from "@/hooks/usePrototypes";
 import { startLibraryVisit, unreadCount } from "@/lib/activity";
 import { isDemoMode } from "@/lib/demoMode";
+import { loadAvatarDirectory } from "@/lib/avatars";
 import { recordEasterEgg, recordVisit } from "@/lib/tracking";
 import { detectPlatform, opensInNewTabOnly } from "@/lib/platforms";
 import { displayName } from "@/lib/names";
@@ -44,6 +45,8 @@ function App() {
   const { user } = useAuth();
   // One visit per member per day feeds the Habits awards.
   useEffect(() => { if (user) void recordVisit(); }, [user]);
+  // Everyone's picture by id, so avatars shown only by id (prototype owners) can show a photo.
+  useEffect(() => { if (user) void loadAvatarDirectory(); }, [user]);
 
   return (
     <div>

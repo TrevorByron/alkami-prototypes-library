@@ -3,6 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import type { Session, User } from "@supabase/supabase-js";
 
 import { isDemoMode } from "@/lib/demoMode";
+import { demoAvatar, saveCustomAvatar, setAvatarInDirectory } from "@/lib/avatars";
 import { demoProfile } from "@/lib/demoStore";
 import { allowedEmailDomain, isAllowedEmail } from "@/lib/authConfig";
 import { supabase, supabaseConfigured } from "@/lib/supabase";
@@ -26,6 +27,8 @@ type AuthContextValue = {
   error: string | null;
   signInWithEmail: (email: string) => Promise<boolean>;
   signOut: () => Promise<void>;
+  /** Sets (or, with null, clears) the member's own profile picture. Throws a readable message on failure. */
+  updateAvatar: (customUrl: string | null) => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -114,7 +117,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (isDemoMode) {
       setUser(demoUser);
-      setProfile(demoProfile);
+      setProfile({ ...demoProfile, avatar_url: demoAvatar() });
       setStatus("signed_in");
       return;
     }
@@ -138,7 +141,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signInWithEmail = useCallback(async (email: string) => {
     if (isDemoMode) {
       setUser(demoUser);
-      setProfile(demoProfile);
+      setProfile({ ...demoProfile, avatar_url: demoAvatar() });
       setStatus("signed_in");
       return true;
     }
@@ -176,7 +179,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (signOutError) setError(friendlyAuthError(signOutError));
   }, [clearSession]);
 
-  const value = useMemo(() => ({ user, profile, status, error, signInWithEmail, signOut }), [error, profile, signInWithEmail, signOut, status, user]);
+  const updateAvatar = useCallback(async (customUrl: string | null) => {
+    if (!user) throw new Error("Sign in to change your picture.");
+    const shown = await saveCustomAvatar(user.id, customUrl);
+    setProfile((current) => (current ? { ...current, avatar_url: shown } : current));
+    setAvatarInDirectory(user.id, shown);
+  }, [user]);
+
+  const value = useMemo(() => ({ user, profile, status, error, signInWithEmail, signOut, updateAvatar }), [error, profile, signInWithEmail, signOut, status, updateAvatar, user]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

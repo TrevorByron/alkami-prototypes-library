@@ -42,9 +42,9 @@ function frameGeometry(bitmap: ImageBitmap, width: number, height: number, frami
 }
 
 /** Keeps the picture from being dragged off the frame, so there are never gaps unless the whole picture is smaller than it. */
-export function clampFraming(bitmap: ImageBitmap, framing: Framing): Framing {
+export function clampFraming(bitmap: ImageBitmap, framing: Framing, frame: { width: number; height: number } = { width: thumbnailWidth, height: thumbnailHeight }): Framing {
   const zoom = Math.min(zoomRange.max, Math.max(zoomRange.min, framing.zoom));
-  const limited = frameGeometry(bitmap, thumbnailWidth, thumbnailHeight, { ...framing, zoom });
+  const limited = frameGeometry(bitmap, frame.width, frame.height, { ...framing, zoom });
   return { ...framing, zoom, ox: Math.min(limited.maxX, Math.max(-limited.maxX, framing.ox)), oy: Math.min(limited.maxY, Math.max(-limited.maxY, framing.oy)) };
 }
 
