@@ -26,6 +26,15 @@ export const systemUpdates: SystemUpdate[] = [
     ],
   },
   {
+    id: "2026-12-02-profile-pictures",
+    date: "2026-12-02",
+    title: "Choose your profile picture",
+    changes: [
+      { kind: "new", text: "Open your profile and click the pencil on your avatar to upload a picture, frame it, and save. You can remove it to go back to your sign-in photo or initials." },
+      { kind: "improved", text: "Your picture, and everyone else’s, now shows beside the prototypes they own, not only on comments." },
+    ],
+  },
+  {
     id: "2026-11-30-list-view",
     date: "2026-11-30",
     title: "List view for the library",

@@ -1,3 +1,4 @@
+import { useAvatarFor } from "@/lib/avatars";
 import { displayName, initials } from "@/lib/names";
 import { cn } from "@/lib/utils";
 
@@ -26,6 +27,9 @@ const avatarSizes = {
 };
 
 export function UserAvatar({ id, name, src, size = "default", className }: { id?: string | null; name: string; src?: string | null; size?: keyof typeof avatarSizes; className?: string }) {
+  // The member's current picture, by id, wins over one passed in (which can be stale).
+  const current = useAvatarFor(id);
+  src = current ?? src;
   return (
     <span className={cn("relative flex shrink-0 items-center justify-center pixel-notch overflow-hidden font-medium", avatarColor(id || name), avatarSizes[size], className)} title={displayName(name)}>
       {src ? <img src={src} alt="" className="absolute inset-0 h-full w-full object-cover" /> : initials(name)}

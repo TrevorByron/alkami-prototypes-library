@@ -1,9 +1,11 @@
 import { useMemo, useState } from "react";
+import { Pencil } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { useAuth } from "@/auth/AuthProvider";
 import { AwardsGrid } from "@/components/AwardsGrid";
 import { EditDetailsLauncher } from "@/components/EditDetailsDialog";
+import { ProfilePictureDialog } from "@/components/ProfilePictureDialog";
 import { UserAvatar } from "@/components/UserIdentity";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -57,6 +59,7 @@ function ProfileBody({ name }: { name: string }) {
   const { prototypes, loading, error } = usePrototypes();
   const { activity, loading: activityLoading } = useMemberActivity();
   const [editing, setEditing] = useState<PrototypeSummary | null>(null);
+  const [pictureOpen, setPictureOpen] = useState(false);
 
   const mine = useMemo(
     () => prototypes.filter((prototype) => prototype.owner_id === user?.id).sort((a, b) => b.created_at.localeCompare(a.created_at)),
@@ -68,7 +71,10 @@ function ProfileBody({ name }: { name: string }) {
   return (
     <>
       <div className="flex items-center gap-5 pr-10">
-        <UserAvatar id={user?.id} name={name} src={profile?.avatar_url} className="h-[75px] w-[75px] text-2xl" />
+        <div className="relative shrink-0">
+          <UserAvatar id={user?.id} name={name} src={profile?.avatar_url} className="h-[75px] w-[75px] text-2xl" />
+          <button type="button" onClick={() => setPictureOpen(true)} aria-label="Change profile picture" title="Change profile picture" className="absolute -bottom-1.5 -right-1.5 grid h-7 w-7 place-items-center rounded-md border-2 border-carbon-3 bg-abyss-0 text-abyss-9 shadow-[0_2px_0_0_hsl(var(--color-carbon-3))] transition-colors hover:border-marine-2 hover:text-marine-5 focus-visible:border-marine-2 focus-visible:text-marine-5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-marine-2"><Pencil className="h-3.5 w-3.5" /></button>
+        </div>
         <div className="min-w-0 text-left">
           <DialogTitle className="text-2xl leading-8">{displayName(name)}</DialogTitle>
           {profile?.email ?? user?.email ? <p className="text-sm text-abyss-5">{profile?.email ?? user?.email}</p> : null}
@@ -121,6 +127,7 @@ function ProfileBody({ name }: { name: string }) {
       </section>
 
       {loading || activityLoading ? <Skeleton className="h-32 w-full" /> : <AwardsGrid statuses={statuses} />}
+      <ProfilePictureDialog open={pictureOpen} onOpenChange={setPictureOpen} name={name} />
       {editing ? <EditDetailsLauncher prototype={editing} open onOpenChange={(next) => { if (!next) setEditing(null); }} /> : null}
     </>
   );
