@@ -17,6 +17,14 @@ export type SystemUpdate = {
 
 export const systemUpdates: SystemUpdate[] = [
   {
+    id: "2026-12-04-filter-menu",
+    date: "2026-12-04",
+    title: "Tags are now a Filter menu",
+    changes: [
+      { kind: "improved", text: "The row of tag buttons is now a single Filter menu, so the library’s controls stay on one line. Tick one or more tags with their counts; ticked tags show beside the button and can be removed with a click." },
+    ],
+  },
+  {
     id: "2026-12-02-last-updated",
     date: "2026-12-02",
     title: "Last updated on prototypes",
