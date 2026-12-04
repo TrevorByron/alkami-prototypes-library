@@ -262,7 +262,7 @@ function LibraryGroups({ prototypes, view, onTagsChange }: { prototypes: Prototy
   return (
     <div className="space-y-10">
       {mantl.length ? <LibraryGroup view={view} descriptionAsTip title="MANTL vibe codes" count={mantl.length} mark={<img src="/mantl-mark.svg" alt="" className="h-8 w-8 [image-rendering:pixelated]" />} onTagsChange={onTagsChange} description="Built in the real Console with Claude Code and shared from Prototyping in MANTL. Each preview is a clickable recording on a private GitHub site, so it opens in a new tab, beside its handoff notes and code." prototypes={mantl} /> : null}
-      {others.length ? <LibraryGroup view={view} onTagsChange={onTagsChange} title={mantl.length ? "All other prototypes" : "Prototypes"} count={others.length} description="Hosted prototypes added by hand: Claude artifacts, Replit apps and anything else with a link." prototypes={others} /> : null}
+      {others.length ? <LibraryGroup view={view} descriptionAsTip onTagsChange={onTagsChange} title={mantl.length ? "All other prototypes" : "Prototypes"} count={others.length} description="Hosted prototypes added by hand: Claude artifacts, Replit apps and anything else with a link." prototypes={others} /> : null}
     </div>
   );
 }

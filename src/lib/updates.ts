@@ -17,11 +17,11 @@ export type SystemUpdate = {
 
 export const systemUpdates: SystemUpdate[] = [
   {
-    id: "2026-12-04-mantl-tooltip",
+    id: "2026-12-04-heading-tooltips",
     date: "2026-12-04",
-    title: "Tidier MANTL vibe codes heading",
+    title: "Tidier group headings",
     changes: [
-      { kind: "improved", text: "The explanation under “MANTL vibe codes” now lives in an info icon beside the title, so the first prototypes sit higher on the page." },
+      { kind: "improved", text: "The explanations under “MANTL vibe codes” and “All other prototypes” now live in an info icon beside each title, so the prototypes sit higher on the page." },
     ],
   },
   {
