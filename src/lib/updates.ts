@@ -17,6 +17,14 @@ export type SystemUpdate = {
 
 export const systemUpdates: SystemUpdate[] = [
   {
+    id: "2026-12-04-heading-tooltips",
+    date: "2026-12-04",
+    title: "Tidier group headings",
+    changes: [
+      { kind: "improved", text: "The explanations under “MANTL vibe codes” and “All other prototypes” now live in an info icon beside each title, so the prototypes sit higher on the page." },
+    ],
+  },
+  {
     id: "2026-12-04-filter-menu",
     date: "2026-12-04",
     title: "Tags are now a Filter menu",

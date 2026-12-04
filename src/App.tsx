@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Link, Route, Routes } from "react-router-dom";
-import { ArrowDownUp, Check, ChevronDown, ExternalLink, Eye, Hammer, LayoutGrid, List, ListFilter, MessageSquare, Pencil, Plus, RotateCcw, Search, Users, X } from "lucide-react";
+import { ArrowDownUp, Check, ChevronDown, ExternalLink, Eye, Hammer, Info, LayoutGrid, List, ListFilter, MessageSquare, Pencil, Plus, RotateCcw, Search, Users, X } from "lucide-react";
 
 import { useAuth } from "@/auth/AuthProvider";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
@@ -293,20 +293,32 @@ function LibraryGroups({ prototypes, view, onTagsChange }: { prototypes: Prototy
   const others = prototypes.filter((prototype) => prototype.source !== "mantl");
   return (
     <div className="space-y-10">
-      {mantl.length ? <LibraryGroup view={view} title="MANTL vibe codes" count={mantl.length} mark={<img src="/mantl-mark.svg" alt="" className="h-8 w-8 [image-rendering:pixelated]" />} onTagsChange={onTagsChange} description="Built in the real Console with Claude Code and shared from Prototyping in MANTL. Each preview is a clickable recording on a private GitHub site, so it opens in a new tab, beside its handoff notes and code." prototypes={mantl} /> : null}
-      {others.length ? <LibraryGroup view={view} onTagsChange={onTagsChange} title={mantl.length ? "All other prototypes" : "Prototypes"} count={others.length} description="Hosted prototypes added by hand: Claude artifacts, Replit apps and anything else with a link." prototypes={others} /> : null}
+      {mantl.length ? <LibraryGroup view={view} descriptionAsTip title="MANTL vibe codes" count={mantl.length} mark={<img src="/mantl-mark.svg" alt="" className="h-8 w-8 [image-rendering:pixelated]" />} onTagsChange={onTagsChange} description="Built in the real Console with Claude Code and shared from Prototyping in MANTL. Each preview is a clickable recording on a private GitHub site, so it opens in a new tab, beside its handoff notes and code." prototypes={mantl} /> : null}
+      {others.length ? <LibraryGroup view={view} descriptionAsTip onTagsChange={onTagsChange} title={mantl.length ? "All other prototypes" : "Prototypes"} count={others.length} description="Hosted prototypes added by hand: Claude artifacts, Replit apps and anything else with a link." prototypes={others} /> : null}
     </div>
   );
 }
 
-function LibraryGroup({ title, count, description, mark, prototypes, view, onTagsChange }: { view: LibraryView; title: string; count: number; description: string; mark?: React.ReactNode; prototypes: PrototypeSummary[]; onTagsChange: (id: string, tags: string[]) => void }) {
+// A small info icon whose explanation shows on hover, keyboard focus or tap, in
+// the same tooltip style as the keycap buttons.
+function InfoTip({ label, children }: { label: string; children: React.ReactNode }) {
+  const id = useId();
+  return (
+    <span className="group/tip relative inline-flex">
+      <button type="button" aria-label={label} aria-describedby={id} className="inline-grid h-6 w-6 place-items-center rounded text-abyss-5 transition-colors hover:text-marine-5 focus-visible:text-marine-5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-marine-2 [&_svg]:h-4 [&_svg]:w-4"><Info /></button>
+      <span id={id} role="tooltip" className="pixel-notch pointer-events-none absolute left-0 top-full z-20 mt-2 w-72 max-w-[calc(100vw-3rem)] bg-carbon-9 px-3 py-2 text-xs font-normal leading-4 text-abyss-0 opacity-0 transition-opacity group-hover/tip:opacity-100 group-focus-within/tip:opacity-100">{children}</span>
+    </span>
+  );
+}
+
+function LibraryGroup({ title, count, description, descriptionAsTip = false, mark, prototypes, view, onTagsChange }: { view: LibraryView; title: string; count: number; description: string; descriptionAsTip?: boolean; mark?: React.ReactNode; prototypes: PrototypeSummary[]; onTagsChange: (id: string, tags: string[]) => void }) {
   return (
     <section aria-label={title}>
-      <div className="mb-4 flex items-start gap-3 border-b-2 border-carbon-2 pb-3">
+      <div className={cn("mb-4 flex gap-3 border-b-2 border-carbon-2 pb-3", descriptionAsTip ? "items-center" : "items-start")}>
         {mark ? <div className="pixel-notch flex h-10 w-10 shrink-0 items-center justify-center bg-marine-0">{mark}</div> : null}
         <div className="min-w-0">
-          <h2 className="flex items-center gap-2 text-base text-abyss-9">{title}<span className="text-xs font-normal text-abyss-5">{count}</span></h2>
-          <p className="mt-0.5 text-sm text-abyss-5">{description}</p>
+          <h2 className="flex items-center gap-2 text-base text-abyss-9">{title}<span className="text-xs font-normal text-abyss-5">{count}</span>{descriptionAsTip ? <InfoTip label={`About ${title}`}>{description}</InfoTip> : null}</h2>
+          {descriptionAsTip ? null : <p className="mt-0.5 text-sm text-abyss-5">{description}</p>}
         </div>
       </div>
       {view === "list"
