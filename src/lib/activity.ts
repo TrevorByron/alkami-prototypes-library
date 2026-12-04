@@ -57,5 +57,7 @@ export async function recordView(prototypeId: string) {
   const { data } = await supabase.auth.getSession();
   const viewerId = data.session?.user.id;
   if (!viewerId) return;
-  await supabase.from("prototype_views").upsert({ prototype_id: prototypeId, viewer_id: viewerId, viewed_at: new Date().toISOString() }, { onConflict: "prototype_id,viewer_id" });
+  const { error } = await supabase.from("prototype_views").upsert({ prototype_id: prototypeId, viewer_id: viewerId, viewed_at: new Date().toISOString() }, { onConflict: "prototype_id,viewer_id" });
+  // Quiet for the member, but visible in the console: a view that is not saved is why an award such as Window Shopper would not unlock.
+  if (error) console.warn("Could not record the view:", error.message);
 }

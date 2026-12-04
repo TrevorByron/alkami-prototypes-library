@@ -1,6 +1,6 @@
 import { useEffect, useId, useState } from "react";
 import { Link, Route, Routes } from "react-router-dom";
-import { ArrowDownUp, Check, ChevronDown, ExternalLink, Eye, Hammer, Info, LayoutGrid, List, MessageSquare, Pencil, Plus, RotateCcw, Search, Users } from "lucide-react";
+import { ArrowDownUp, Check, ChevronDown, ExternalLink, Eye, Hammer, Info, LayoutGrid, List, ListFilter, MessageSquare, Pencil, Plus, RotateCcw, Search, Users, X } from "lucide-react";
 
 import { useAuth } from "@/auth/AuthProvider";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
@@ -26,7 +26,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Toaster } from "@/components/ui/sonner";
 import { type Contributor, useContributors } from "@/hooks/useContributors";
 import { usePrototypes } from "@/hooks/usePrototypes";
-import { startLibraryVisit, unreadCount } from "@/lib/activity";
+import { recordView, startLibraryVisit, unreadCount } from "@/lib/activity";
 import { isDemoMode } from "@/lib/demoMode";
 import { loadAvatarDirectory } from "@/lib/avatars";
 import { recordEasterEgg, recordVisit } from "@/lib/tracking";
@@ -139,10 +139,8 @@ function Library() {
           <div className="flex flex-wrap items-center gap-2">
             <SelectionPill selected={mineOnly} onClick={() => setMineOnly((value) => !value)} title="Only prototypes you built">Mine</SelectionPill>
             <span className="h-6 w-px bg-carbon-3" aria-hidden />
-            <div className="contents" role="group" aria-label="Filter by tag">
-              <SelectionPill selected={!tagFilter.length} onClick={() => setTagFilter([])}>All</SelectionPill>
-              {prototypeTags.map((tag) => { const selected = tagFilter.includes(tag.id); return <SelectionPill key={tag.id} selected={selected} title={tag.hint} onClick={() => setTagFilter((current) => selected ? current.filter((id) => id !== tag.id) : [...current, tag.id])}><span aria-hidden>{tag.emoji}</span>{tag.label}<span className={selected ? "text-marine-5" : "text-abyss-5"}>{tagCounts.get(tag.id)}</span></SelectionPill>; })}
-            </div>
+            <TagFilterMenu selected={tagFilter} counts={tagCounts} onChange={setTagFilter} />
+            {tagFilter.map((id) => { const tag = tagInfo(id); return tag ? <SelectionPill key={id} selected title={`Remove the ${tag.label} filter`} aria-label={`Remove the ${tag.label} filter`} onClick={() => setTagFilter((current) => current.filter((item) => item !== id))}><span aria-hidden>{tag.emoji}</span>{tag.label}<X className="h-3 w-3" aria-hidden /></SelectionPill> : null; })}
             {filtering ? <Button variant="ghost" onClick={() => { setQuery(""); setTagFilter([]); setMineOnly(false); }}>Clear filters</Button> : null}
             <div className="ml-auto flex items-center gap-2"><ViewToggle view={view} onChange={setView} /><SortMenu sort={sort} onChange={setSort} /></div>
           </div>
@@ -154,6 +152,40 @@ function Library() {
       {loading ? null : <GithubLinkPrompt prototypes={prototypes} onLinked={() => void refresh()} />}
       <PixelRunner />
     </div>
+  );
+}
+
+// Category tags as a menu instead of a row of pills, so the filter row stays
+// short however many tags there are. Several can be ticked (prototypes with any
+// of them show); the ticked ones also sit beside the button as removable chips.
+function TagFilterMenu({ selected, counts, onChange }: { selected: string[]; counts: Map<string, number>; onChange: (tags: string[]) => void }) {
+  const [open, setOpen] = useState(false);
+  const toggle = (id: string) => onChange(selected.includes(id) ? selected.filter((item) => item !== id) : [...selected, id]);
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <Button variant="outline" size="sm" aria-label={selected.length ? `Filter by tag, ${selected.length} selected` : "Filter by tag"}>
+          <ListFilter />Filter{selected.length ? <span className="pixel-notch bg-marine-5 px-1 text-[10px] leading-4 text-abyss-0">{selected.length}</span> : null}<ChevronDown />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent align="start" className="w-64 p-1">
+        <div role="group" aria-label="Filter by tag">
+          <p className="px-2 pb-1 pt-2 text-xs text-abyss-5">Show prototypes tagged</p>
+          {prototypeTags.map((tag) => {
+            const checked = selected.includes(tag.id);
+            return (
+              <button key={tag.id} type="button" role="menuitemcheckbox" aria-checked={checked} title={tag.hint} onClick={() => toggle(tag.id)} className="flex w-full items-center gap-2 rounded px-2 py-2 text-left text-sm text-abyss-9 hover:bg-carbon-0 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-marine-2 [&_svg]:h-4 [&_svg]:w-4">
+                <Check className={checked ? "text-marine-5" : "invisible"} />
+                <span aria-hidden>{tag.emoji}</span>
+                <span className="flex-1">{tag.label}</span>
+                <span className="text-xs text-abyss-5">{counts.get(tag.id) ?? 0}</span>
+              </button>
+            );
+          })}
+        </div>
+        {selected.length ? <div className="mt-1 border-t border-carbon-2 pt-1"><button type="button" onClick={() => onChange([])} className="w-full rounded px-2 py-2 text-left text-sm text-marine-5 hover:bg-carbon-0 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-marine-2">Clear tags</button></div> : null}
+      </PopoverContent>
+    </Popover>
   );
 }
 
@@ -335,7 +367,7 @@ function PrototypeCard({ prototype, related = [], onTagsChange }: { prototype: P
   return (
     <Card className="pixel-lift group flex flex-col hover:border-marine-2 focus-within:border-marine-2">
       {newTabOnly
-        ? <a href={launchUrl(prototype)} target="_blank" rel="noopener noreferrer" className={previewClass} aria-label={`Open ${prototype.name} in a new tab`}>{preview}</a>
+        ? <a href={launchUrl(prototype)} target="_blank" rel="noopener noreferrer" onClick={() => void recordView(prototype.id)} className={previewClass} aria-label={`Open ${prototype.name} in a new tab`}>{preview}</a>
         : <Link to={viewerUrl} className={previewClass} aria-label={`Open ${prototype.name}`}>{preview}</Link>}
       <div className="flex flex-1 flex-col gap-1.5 px-5 pb-4 pt-3">
         <div className="flex min-w-0 items-center justify-between gap-2">
@@ -354,7 +386,7 @@ function PrototypeCard({ prototype, related = [], onTagsChange }: { prototype: P
         <div className="mt-auto flex flex-wrap items-center gap-2 pt-2 [&_svg]:!h-4 [&_svg]:!w-4">
           {newTabOnly ? <NewTabLinks prototype={prototype} /> : <>
             <Button asChild><Link to={viewerUrl}>Open</Link></Button>
-            <Button asChild variant="outline"><a href={launchUrl(prototype)} target="_blank" rel="noopener noreferrer"><ExternalLink />New tab</a></Button>
+            <Button asChild variant="outline"><a href={launchUrl(prototype)} target="_blank" rel="noopener noreferrer" onClick={() => void recordView(prototype.id)}><ExternalLink />New tab</a></Button>
           </>}
         </div>
       </div>
@@ -381,7 +413,7 @@ function PrototypeRow({ prototype, related = [], onTagsChange }: { prototype: Pr
   return (
     <div className="group flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3 sm:flex-nowrap hover:bg-carbon-0 focus-within:bg-carbon-0">
       {newTabOnly
-        ? <a href={launchUrl(prototype)} target="_blank" rel="noopener noreferrer" className={thumbClass} aria-label={`Open ${prototype.name} in a new tab`}>{thumb}</a>
+        ? <a href={launchUrl(prototype)} target="_blank" rel="noopener noreferrer" onClick={() => void recordView(prototype.id)} className={thumbClass} aria-label={`Open ${prototype.name} in a new tab`}>{thumb}</a>
         : <Link to={viewerUrl} className={thumbClass} aria-label={`Open ${prototype.name}`}>{thumb}</Link>}
       <div className="flex min-w-0 flex-1 basis-32 flex-col gap-0.5 sm:basis-48">
         <h3 className="truncate text-base leading-5 text-abyss-9"><Link to={viewerUrl} className="hover:text-marine-5 hover:underline focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-marine-2">{prototype.name}</Link></h3>
@@ -408,7 +440,7 @@ function PrototypeRow({ prototype, related = [], onTagsChange }: { prototype: Pr
         {newTabOnly ? <span className="[&_button]:min-h-7 [&_button]:px-2"><TagButton prototypeId={prototype.id} tags={prototype.tags} onChange={onTagsChange} /></span> : null}
         {newTabOnly ? <NewTabLinks prototype={prototype} /> : <>
           <Button asChild><Link to={viewerUrl}>Open</Link></Button>
-          <Button asChild variant="outline"><a href={launchUrl(prototype)} target="_blank" rel="noopener noreferrer"><ExternalLink />New tab</a></Button>
+          <Button asChild variant="outline"><a href={launchUrl(prototype)} target="_blank" rel="noopener noreferrer" onClick={() => void recordView(prototype.id)}><ExternalLink />New tab</a></Button>
         </>}
       </div>
       <EditDetailsLauncher prototype={prototype} open={editOpen} onOpenChange={setEditOpen} />
