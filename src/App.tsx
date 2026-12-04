@@ -26,7 +26,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Toaster } from "@/components/ui/sonner";
 import { type Contributor, useContributors } from "@/hooks/useContributors";
 import { usePrototypes } from "@/hooks/usePrototypes";
-import { startLibraryVisit, unreadCount } from "@/lib/activity";
+import { recordView, startLibraryVisit, unreadCount } from "@/lib/activity";
 import { isDemoMode } from "@/lib/demoMode";
 import { loadAvatarDirectory } from "@/lib/avatars";
 import { recordEasterEgg, recordVisit } from "@/lib/tracking";
@@ -355,7 +355,7 @@ function PrototypeCard({ prototype, related = [], onTagsChange }: { prototype: P
   return (
     <Card className="pixel-lift group flex flex-col hover:border-marine-2 focus-within:border-marine-2">
       {newTabOnly
-        ? <a href={launchUrl(prototype)} target="_blank" rel="noopener noreferrer" className={previewClass} aria-label={`Open ${prototype.name} in a new tab`}>{preview}</a>
+        ? <a href={launchUrl(prototype)} target="_blank" rel="noopener noreferrer" onClick={() => void recordView(prototype.id)} className={previewClass} aria-label={`Open ${prototype.name} in a new tab`}>{preview}</a>
         : <Link to={viewerUrl} className={previewClass} aria-label={`Open ${prototype.name}`}>{preview}</Link>}
       <div className="flex flex-1 flex-col gap-1.5 px-5 pb-4 pt-3">
         <div className="flex min-w-0 items-center justify-between gap-2">
@@ -374,7 +374,7 @@ function PrototypeCard({ prototype, related = [], onTagsChange }: { prototype: P
         <div className="mt-auto flex flex-wrap items-center gap-2 pt-2 [&_svg]:!h-4 [&_svg]:!w-4">
           {newTabOnly ? <NewTabLinks prototype={prototype} /> : <>
             <Button asChild><Link to={viewerUrl}>Open</Link></Button>
-            <Button asChild variant="outline"><a href={launchUrl(prototype)} target="_blank" rel="noopener noreferrer"><ExternalLink />New tab</a></Button>
+            <Button asChild variant="outline"><a href={launchUrl(prototype)} target="_blank" rel="noopener noreferrer" onClick={() => void recordView(prototype.id)}><ExternalLink />New tab</a></Button>
           </>}
         </div>
       </div>
@@ -401,7 +401,7 @@ function PrototypeRow({ prototype, related = [], onTagsChange }: { prototype: Pr
   return (
     <div className="group flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3 sm:flex-nowrap hover:bg-carbon-0 focus-within:bg-carbon-0">
       {newTabOnly
-        ? <a href={launchUrl(prototype)} target="_blank" rel="noopener noreferrer" className={thumbClass} aria-label={`Open ${prototype.name} in a new tab`}>{thumb}</a>
+        ? <a href={launchUrl(prototype)} target="_blank" rel="noopener noreferrer" onClick={() => void recordView(prototype.id)} className={thumbClass} aria-label={`Open ${prototype.name} in a new tab`}>{thumb}</a>
         : <Link to={viewerUrl} className={thumbClass} aria-label={`Open ${prototype.name}`}>{thumb}</Link>}
       <div className="flex min-w-0 flex-1 basis-32 flex-col gap-0.5 sm:basis-48">
         <h3 className="truncate text-base leading-5 text-abyss-9"><Link to={viewerUrl} className="hover:text-marine-5 hover:underline focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-marine-2">{prototype.name}</Link></h3>
@@ -428,7 +428,7 @@ function PrototypeRow({ prototype, related = [], onTagsChange }: { prototype: Pr
         {newTabOnly ? <span className="[&_button]:min-h-7 [&_button]:px-2"><TagButton prototypeId={prototype.id} tags={prototype.tags} onChange={onTagsChange} /></span> : null}
         {newTabOnly ? <NewTabLinks prototype={prototype} /> : <>
           <Button asChild><Link to={viewerUrl}>Open</Link></Button>
-          <Button asChild variant="outline"><a href={launchUrl(prototype)} target="_blank" rel="noopener noreferrer"><ExternalLink />New tab</a></Button>
+          <Button asChild variant="outline"><a href={launchUrl(prototype)} target="_blank" rel="noopener noreferrer" onClick={() => void recordView(prototype.id)}><ExternalLink />New tab</a></Button>
         </>}
       </div>
       <EditDetailsLauncher prototype={prototype} open={editOpen} onOpenChange={setEditOpen} />
