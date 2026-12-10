@@ -26,6 +26,13 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- Dark mode before first paint, so the page never flashes light. Same rule as src/lib/theme.ts. -->
+    <script>
+      try {
+        var saved = localStorage.getItem("pim:theme");
+        if (saved === "dark" || (saved !== "light" && matchMedia("(prefers-color-scheme: dark)").matches)) document.documentElement.classList.add("dark");
+      } catch (error) {}
+    </script>
     <title>Alkami Prototypes · Builders club</title>
   </head>
   <body>

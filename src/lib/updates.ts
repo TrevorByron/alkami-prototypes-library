@@ -17,6 +17,15 @@ export type SystemUpdate = {
 
 export const systemUpdates: SystemUpdate[] = [
   {
+    id: "2026-12-10-dark-mode",
+    date: "2026-12-10",
+    title: "Dark mode and calmer previews",
+    changes: [
+      { kind: "new", text: "Dark mode. The sun and moon button in the header switches it on or off. Until you pick, the site follows your computer’s light or dark setting." },
+      { kind: "improved", text: "Previews on cards and list rows sit in grayscale until you hover over one, then come into full color and lift slightly." },
+    ],
+  },
+  {
     id: "2026-12-04-heading-tooltips",
     date: "2026-12-04",
     title: "Tidier group headings",

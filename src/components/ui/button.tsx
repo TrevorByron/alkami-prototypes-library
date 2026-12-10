@@ -15,11 +15,11 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-marine-5 text-abyss-0 shadow-[2px_2px_0_0_hsl(var(--color-marine-8))] hover:bg-marine-6 active:bg-marine-7",
+        default: "bg-marine-5 text-white shadow-[2px_2px_0_0_hsl(var(--primary-shadow))] hover:bg-marine-6 active:bg-marine-7",
         outline: "border-carbon-3 bg-abyss-0 text-abyss-9 shadow-[2px_2px_0_0_hsl(var(--color-carbon-3))] hover:bg-carbon-0 active:bg-carbon-1",
         secondary: "border-carbon-3 bg-abyss-0 text-abyss-9 shadow-[2px_2px_0_0_hsl(var(--color-carbon-3))] hover:bg-carbon-0 active:bg-carbon-1",
         ghost: "bg-transparent text-abyss-9 hover:bg-carbon-2 active:translate-x-0 active:translate-y-0 active:bg-carbon-3",
-        danger: "bg-chaparral-5 text-abyss-0 shadow-[2px_2px_0_0_hsl(var(--color-chaparral-8))] hover:bg-chaparral-6 active:bg-chaparral-7",
+        danger: "bg-chaparral-5 text-white shadow-[2px_2px_0_0_hsl(var(--danger-shadow))] hover:bg-chaparral-6 active:bg-chaparral-7",
         dangerGhost: "border-chaparral-5 bg-abyss-0 text-chaparral-5 hover:bg-chaparral-0 active:bg-chaparral-1",
         success: "border-tiaga-6 bg-tiaga-0 text-tiaga-6 hover:bg-tiaga-1 active:bg-tiaga-2",
       },

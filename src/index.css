@@ -10,7 +10,10 @@
  * contract, so surfaces and controls do not accumulate local hex values.
  */
 @layer base {
-  :root {
+  /* .canvas-dark panels are drawn with the light-mode tokens on a fixed deep
+     marine background, so they keep them in dark mode too. */
+  :root,
+  :root.dark .canvas-dark {
     /* Console color primitives — HSL channels keep Tailwind opacity utilities working. */
     --color-carbon-0: 210 16.7% 97.6%;
     --color-carbon-1: 220 8.6% 93.1%;
@@ -169,6 +172,99 @@
     --ring: var(--color-marine-2);
     /* Squarer than Console's 8 so edges read as pixels. */
     --radius: var(--radius-4);
+    /* The hard offset under filled buttons. */
+    --primary-shadow: var(--color-marine-8);
+    --danger-shadow: var(--color-chaparral-8);
+  }
+
+  /* Dark mode: the same token contract with the primitive scales remapped, so
+     every component flips without dark: variants. Neutrals invert (abyss 0 is
+     the darkest surface, 9 the brightest text); each hue keeps step 5 as its
+     fill, while its 0–2 tints become dark washes and 7–9 become light text.
+     The html.dark class is set before first paint by index.html, from the
+     member's saved choice or their system setting (src/lib/theme.ts). */
+  :root.dark {
+    color-scheme: dark;
+
+    --color-carbon-0: 222 13% 7%;
+    --color-carbon-1: 220 11% 14%;
+    --color-carbon-2: 220 10% 19%;
+    --color-carbon-3: 220 9% 25%;
+    --color-carbon-4: 220 8% 31%;
+    --color-carbon-5: 218 8% 38%;
+    --color-carbon-6: 217 8% 48%;
+    --color-carbon-7: 216 9% 58%;
+    --color-carbon-8: 216 10% 70%;
+    --color-carbon-9: 215 12% 86%;
+
+    --color-abyss-0: 220 12% 10%;
+    --color-abyss-1: 220 10% 15%;
+    --color-abyss-2: 220 7% 26%;
+    --color-abyss-3: 220 5% 38%;
+    --color-abyss-4: 220 4% 50%;
+    --color-abyss-5: 220 5% 64%;
+    --color-abyss-6: 220 6% 74%;
+    --color-abyss-7: 220 8% 84%;
+    --color-abyss-8: 220 10% 92%;
+    --color-abyss-9: 220 14% 97%;
+
+    --color-marine-0: 216 34% 13%;
+    --color-marine-1: 216 38% 18%;
+    --color-marine-2: 216 44% 27%;
+    --color-marine-3: 216 52% 37%;
+    --color-marine-4: 216 60% 46%;
+    --color-marine-5: 216 70% 52%;
+    --color-marine-6: 216 70% 58%;
+    --color-marine-7: 216 70% 68%;
+    --color-marine-8: 216 70% 80%;
+    --color-marine-9: 216 70% 91%;
+
+    --color-chaparral-0: 6 34% 13%;
+    --color-chaparral-1: 6 38% 18%;
+    --color-chaparral-2: 6 44% 27%;
+    --color-chaparral-3: 6 52% 37%;
+    --color-chaparral-4: 6 60% 46%;
+    --color-chaparral-5: 6 65% 52%;
+    --color-chaparral-6: 6 65% 58%;
+    --color-chaparral-7: 6 65% 68%;
+    --color-chaparral-8: 6 65% 80%;
+    --color-chaparral-9: 6 65% 91%;
+
+    --color-tiaga-0: 156 34% 13%;
+    --color-tiaga-1: 156 38% 18%;
+    --color-tiaga-2: 156 44% 27%;
+    --color-tiaga-3: 156 52% 37%;
+    --color-tiaga-4: 156 60% 46%;
+    --color-tiaga-5: 156 63% 52%;
+    --color-tiaga-6: 156 63% 58%;
+    --color-tiaga-7: 156 63% 68%;
+    --color-tiaga-8: 156 63% 80%;
+    --color-tiaga-9: 156 63% 91%;
+
+    --color-desert-0: 36 34% 13%;
+    --color-desert-1: 36 38% 18%;
+    --color-desert-2: 36 44% 27%;
+    --color-desert-3: 36 52% 37%;
+    --color-desert-4: 36 60% 46%;
+    --color-desert-5: 36 65% 52%;
+    --color-desert-6: 36 65% 58%;
+    --color-desert-7: 36 65% 68%;
+    --color-desert-8: 36 65% 80%;
+    --color-desert-9: 36 65% 91%;
+
+    --color-alpine-0: 277 34% 13%;
+    --color-alpine-1: 277 38% 18%;
+    --color-alpine-2: 277 44% 27%;
+    --color-alpine-3: 277 50% 37%;
+    --color-alpine-4: 277 50% 46%;
+    --color-alpine-5: 277 45% 52%;
+    --color-alpine-6: 277 45% 58%;
+    --color-alpine-7: 277 45% 68%;
+    --color-alpine-8: 277 45% 80%;
+    --color-alpine-9: 277 45% 91%;
+    --shadow-pixel-pop: 8px 8px 0 0 rgb(0 0 0 / 0.5);
+    --primary-shadow: 216 70% 22%;
+    --danger-shadow: 6 70% 22%;
   }
 
 
@@ -202,10 +298,35 @@
   .dot-grid {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Crect x='7' y='7' width='2' height='2' fill='%23dee0e4'/%3E%3C/svg%3E");
   }
+  .dark .dot-grid {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Crect x='7' y='7' width='2' height='2' fill='%23272b33'/%3E%3C/svg%3E");
+  }
+
+  /* Previews sit in grayscale so the library reads calm, and come into full
+     color when you hover or focus their card or row (any .group). */
+  .preview-tone {
+    filter: grayscale(1);
+    transition: filter 200ms ease-out;
+  }
+  .group:hover .preview-tone,
+  .group:focus-within .preview-tone {
+    filter: none;
+  }
+
+  /* The preview also rises 4px out of its card or row on hover. */
+  .preview-lift {
+    transition: transform 200ms ease-out, box-shadow 200ms ease-out;
+  }
+  .group:hover .preview-lift,
+  .group:focus-within .preview-lift {
+    transform: translateY(-4px);
+    box-shadow: 0 4px 0 0 hsl(var(--color-carbon-2));
+  }
 
   /* A deep marine panel with marine.7 dots, for content that should pop. */
   .canvas-dark {
-    background-color: hsl(var(--color-marine-9));
+    /* Literal marine.9 so it stays deep blue in dark mode too. */
+    background-color: hsl(216 78% 21.4%);
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Crect x='7' y='7' width='2' height='2' fill='%231550a8'/%3E%3C/svg%3E");
     --shadow-pixel: 4px 4px 0 0 hsl(var(--color-abyss-9) / 0.45);
   }
@@ -264,5 +385,7 @@
   @media (prefers-reduced-motion: reduce) {
     .pixel-cursor::after, .pixel-critter-peek, .pixel-critter-idle { animation: none; }
     .pixel-lift, .pixel-lift:hover, .pixel-lift:focus-within { transform: none; transition: none; }
+    .preview-tone, .preview-lift { transition: none; }
+    .group:hover .preview-lift, .group:focus-within .preview-lift { transform: none; box-shadow: none; }
   }
 }
