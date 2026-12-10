@@ -363,11 +363,11 @@ function PrototypeCard({ prototype, related = [], onTagsChange }: { prototype: P
   const previewClass = "preview-lift relative block h-44 overflow-hidden rounded-t-[6px] border-b-2 border-carbon-2 bg-carbon-1 focus-visible:outline-none";
   const preview = <>
     {isNew ? <span className="pixel-notch absolute left-3 top-3 z-10 bg-tiaga-6 px-2 py-0.5 font-pixel text-xs text-abyss-0">New</span> : null}
-    <div className="preview-tone h-full w-full">{thumbnailOf(prototype) ? <img src={thumbnailOf(prototype) ?? ""} alt="" loading="lazy" className={cn("h-full w-full object-cover", prototype.custom_thumbnail_url ? "object-center" : "object-left-top")} /> : platform?.external ? <PlatformPreview platform={platform} /> : prototype.embed_mode === "live" && !newTabOnly ? <div className="pointer-events-none absolute left-0 top-0 h-[720px] w-[1280px] origin-top-left scale-[0.3] bg-abyss-0"><iframe title={`${prototype.name} preview`} src={prototype.url} loading="lazy" tabIndex={-1} className="h-full w-full border-0" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads" /></div> : newTabOnly ? <MantlPreview prototype={prototype} /> : <div className="flex h-full items-center justify-center text-xs text-abyss-5">Opens in a new tab</div>}</div>
+    <div className="h-full w-full">{thumbnailOf(prototype) ? <img src={thumbnailOf(prototype) ?? ""} alt="" loading="lazy" className={cn("h-full w-full object-cover", prototype.custom_thumbnail_url ? "object-center" : "object-left-top")} /> : platform?.external ? <PlatformPreview platform={platform} /> : prototype.embed_mode === "live" && !newTabOnly ? <div className="pointer-events-none absolute left-0 top-0 h-[720px] w-[1280px] origin-top-left scale-[0.3] bg-abyss-0"><iframe title={`${prototype.name} preview`} src={prototype.url} loading="lazy" tabIndex={-1} className="h-full w-full border-0" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads" /></div> : newTabOnly ? <MantlPreview prototype={prototype} /> : <div className="flex h-full items-center justify-center text-xs text-abyss-5">Opens in a new tab</div>}</div>
   </>;
 
   return (
-    <Card className="pixel-lift group flex flex-col hover:border-marine-2 focus-within:border-marine-2">
+    <Card className="tone-on-hover pixel-lift group flex flex-col hover:border-marine-2 focus-within:border-marine-2">
       {newTabOnly
         ? <a href={launchUrl(prototype)} target="_blank" rel="noopener noreferrer" onClick={() => void recordView(prototype.id)} className={previewClass} aria-label={`Open ${prototype.name} in a new tab`}>{preview}</a>
         : <Link to={viewerUrl} className={previewClass} aria-label={`Open ${prototype.name}`}>{preview}</Link>}
@@ -408,12 +408,12 @@ function PrototypeRow({ prototype, related = [], onTagsChange }: { prototype: Pr
   const thumbClass = "preview-lift relative block h-[58px] w-[104px] shrink-0 overflow-hidden rounded-md border-2 border-carbon-2 bg-carbon-1 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-marine-2";
   const thumb = <>
     {isNew ? <span className="pixel-notch absolute left-1 top-1 z-10 bg-tiaga-6 px-1 font-pixel text-[10px] leading-4 text-abyss-0">New</span> : null}
-    <div className="preview-tone h-full w-full">{thumbnail ? <img src={thumbnail} alt="" loading="lazy" className={cn("h-full w-full object-cover", prototype.custom_thumbnail_url ? "object-center" : "object-left-top")} /> : <div className={cn("flex h-full w-full items-center justify-center", prototype.source === "mantl" ? "canvas-dark" : "text-abyss-5")}>{prototype.source === "mantl" ? <img src="/mantl-mark.svg" alt="" className="h-6 w-6 [image-rendering:pixelated]" /> : <LayoutGrid className="h-5 w-5" />}</div>}</div>
+    <div className="h-full w-full">{thumbnail ? <img src={thumbnail} alt="" loading="lazy" className={cn("h-full w-full object-cover", prototype.custom_thumbnail_url ? "object-center" : "object-left-top")} /> : <div className={cn("flex h-full w-full items-center justify-center", prototype.source === "mantl" ? "canvas-dark" : "text-abyss-5")}>{prototype.source === "mantl" ? <img src="/mantl-mark.svg" alt="" className="h-6 w-6 [image-rendering:pixelated]" /> : <LayoutGrid className="h-5 w-5" />}</div>}</div>
   </>;
   const tags = prototype.tags.map((id) => tagInfo(id)).filter((tag): tag is NonNullable<ReturnType<typeof tagInfo>> => Boolean(tag));
 
   return (
-    <div className="group flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3 sm:flex-nowrap hover:bg-carbon-0 focus-within:bg-carbon-0">
+    <div className="tone-on-hover group flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3 sm:flex-nowrap hover:bg-carbon-0 focus-within:bg-carbon-0">
       {newTabOnly
         ? <a href={launchUrl(prototype)} target="_blank" rel="noopener noreferrer" onClick={() => void recordView(prototype.id)} className={thumbClass} aria-label={`Open ${prototype.name} in a new tab`}>{thumb}</a>
         : <Link to={viewerUrl} className={thumbClass} aria-label={`Open ${prototype.name}`}>{thumb}</Link>}
