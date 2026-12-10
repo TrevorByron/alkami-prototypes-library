@@ -360,7 +360,7 @@ function PrototypeCard({ prototype, related = [], onTagsChange }: { prototype: P
   const [editOpen, setEditOpen] = useState(false);
   const { owned, platform, viewerUrl, comments, unread, views, isNew, basedOn, parent, parentUrl, newTabOnly } = usePrototypeFacts(prototype, related);
   // The card no longer clips (its keycaps' tooltips rise above it), so the preview rounds its own top corners.
-  const previewClass = "preview-lift relative block h-44 overflow-hidden rounded-t-[6px] border-b-2 border-carbon-2 bg-carbon-1 focus-visible:outline-none";
+  const previewClass = "tone preview-lift relative block h-44 overflow-hidden rounded-t-[6px] border-b-2 border-carbon-2 bg-carbon-1 focus-visible:outline-none";
   const preview = <>
     {isNew ? <span className="pixel-notch absolute left-3 top-3 z-10 bg-tiaga-6 px-2 py-0.5 font-pixel text-xs text-abyss-0">New</span> : null}
     <div className="h-full w-full">{thumbnailOf(prototype) ? <img src={thumbnailOf(prototype) ?? ""} alt="" loading="lazy" className={cn("h-full w-full object-cover", prototype.custom_thumbnail_url ? "object-center" : "object-left-top")} /> : platform?.external ? <PlatformPreview platform={platform} /> : prototype.embed_mode === "live" && !newTabOnly ? <div className="pointer-events-none absolute left-0 top-0 h-[720px] w-[1280px] origin-top-left scale-[0.3] bg-abyss-0"><iframe title={`${prototype.name} preview`} src={prototype.url} loading="lazy" tabIndex={-1} className="h-full w-full border-0" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads" /></div> : newTabOnly ? <MantlPreview prototype={prototype} /> : <div className="flex h-full items-center justify-center text-xs text-abyss-5">Opens in a new tab</div>}</div>
@@ -376,7 +376,7 @@ function PrototypeCard({ prototype, related = [], onTagsChange }: { prototype: P
           <h3 className="truncate text-base leading-5 text-abyss-9">{newTabOnly ? <Link to={viewerUrl} className="hover:text-marine-5 hover:underline focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-marine-2">{prototype.name}</Link> : prototype.name}</h3>
           {owned || newTabOnly ? <div className="flex shrink-0 items-center gap-1 [&_button]:min-h-7 [&_button]:px-2 [&_svg]:!h-4 [&_svg]:!w-4">{owned ? <Button variant="ghost" size="sm" aria-label={`Edit details for ${prototype.name}`} title="Edit details" onClick={() => setEditOpen(true)}><Pencil /></Button> : null}{newTabOnly ? <TagButton prototypeId={prototype.id} tags={prototype.tags} onChange={onTagsChange} /> : null}</div> : null}
         </div>
-        <div className="flex min-w-0 items-center gap-1.5 text-xs text-abyss-5">
+        <div className="tone flex min-w-0 items-center gap-1.5 text-xs text-abyss-5">
           <UserAvatar id={prototype.owner_id} name={prototype.owner_name} className="h-5 w-5 text-[10px]" />
           <span className="truncate" title={prototype.source === "mantl" && prototype.source_meta?.author ? `Shared from GitHub as ${prototype.source_meta.author}` : undefined}>{displayName(prototype.owner_name)}</span>
           <span aria-hidden>·</span>
@@ -384,7 +384,7 @@ function PrototypeCard({ prototype, related = [], onTagsChange }: { prototype: P
           {comments || newTabOnly ? <><span aria-hidden>·</span><Link to={viewerUrl} className="flex shrink-0 items-center gap-1 hover:text-marine-5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-marine-2" aria-label={`${comments} comments${unread ? `, ${unread} new` : ""}`}><MessageSquare className="h-3.5 w-3.5" />{comments}{unread ? <span className="pixel-notch bg-marine-5 px-1 text-[10px] leading-4 text-abyss-0">{unread} new</span> : null}</Link></> : null}
           {views ? <><span aria-hidden>·</span><span className="flex shrink-0 items-center gap-1" title={`${views} ${views === 1 ? "person has" : "people have"} opened this`}><Eye className="h-3.5 w-3.5" />{views}</span></> : null}
         </div>
-        {basedOn ? <p className="text-xs text-abyss-5">Based on {parent ? <Link to={parentUrl!} className="text-marine-5 hover:underline">{parent.name}</Link> : parentUrl ? <a href={parentUrl} target="_blank" rel="noopener noreferrer" className="text-marine-5 hover:underline">{basedOn}</a> : basedOn}</p> : null}
+        {basedOn ? <p className="tone text-xs text-abyss-5">Based on {parent ? <Link to={parentUrl!} className="text-marine-5 hover:underline">{parent.name}</Link> : parentUrl ? <a href={parentUrl} target="_blank" rel="noopener noreferrer" className="text-marine-5 hover:underline">{basedOn}</a> : basedOn}</p> : null}
         <div className="mt-auto flex flex-wrap items-center gap-2 pt-2 [&_svg]:!h-4 [&_svg]:!w-4">
           {newTabOnly ? <NewTabLinks prototype={prototype} /> : <>
             <Button asChild><Link to={viewerUrl}>Open</Link></Button>
@@ -405,7 +405,7 @@ function PrototypeRow({ prototype, related = [], onTagsChange }: { prototype: Pr
   const [editOpen, setEditOpen] = useState(false);
   const { owned, viewerUrl, comments, unread, views, isNew, basedOn, parent, parentUrl, newTabOnly } = usePrototypeFacts(prototype, related);
   const thumbnail = thumbnailOf(prototype);
-  const thumbClass = "preview-lift relative block h-[58px] w-[104px] shrink-0 overflow-hidden rounded-md border-2 border-carbon-2 bg-carbon-1 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-marine-2";
+  const thumbClass = "tone preview-lift relative block h-[58px] w-[104px] shrink-0 overflow-hidden rounded-md border-2 border-carbon-2 bg-carbon-1 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-marine-2";
   const thumb = <>
     {isNew ? <span className="pixel-notch absolute left-1 top-1 z-10 bg-tiaga-6 px-1 font-pixel text-[10px] leading-4 text-abyss-0">New</span> : null}
     <div className="h-full w-full">{thumbnail ? <img src={thumbnail} alt="" loading="lazy" className={cn("h-full w-full object-cover", prototype.custom_thumbnail_url ? "object-center" : "object-left-top")} /> : <div className={cn("flex h-full w-full items-center justify-center", prototype.source === "mantl" ? "canvas-dark" : "text-abyss-5")}>{prototype.source === "mantl" ? <img src="/mantl-mark.svg" alt="" className="h-6 w-6 [image-rendering:pixelated]" /> : <LayoutGrid className="h-5 w-5" />}</div>}</div>
@@ -419,21 +419,21 @@ function PrototypeRow({ prototype, related = [], onTagsChange }: { prototype: Pr
         : <Link to={viewerUrl} className={thumbClass} aria-label={`Open ${prototype.name}`}>{thumb}</Link>}
       <div className="flex min-w-0 flex-1 basis-32 flex-col gap-0.5 sm:basis-48">
         <h3 className="truncate text-base leading-5 text-abyss-9"><Link to={viewerUrl} className="hover:text-marine-5 hover:underline focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-marine-2">{prototype.name}</Link></h3>
-        <div className="flex min-w-0 items-center gap-1.5 text-xs text-abyss-5">
+        <div className="tone flex min-w-0 items-center gap-1.5 text-xs text-abyss-5">
           <UserAvatar id={prototype.owner_id} name={prototype.owner_name} className="h-5 w-5 text-[10px]" />
           <span className="truncate" title={prototype.source === "mantl" && prototype.source_meta?.author ? `Shared from GitHub as ${prototype.source_meta.author}` : undefined}>{displayName(prototype.owner_name)}</span>
           <span aria-hidden>·</span>
           <span className="shrink-0" title={`Last updated ${formatExact(lastUpdatedAt(prototype))}`}>Updated {formatRelativeTime(lastUpdatedAt(prototype))}</span>
         </div>
-        {basedOn ? <p className="truncate text-xs text-abyss-5">Based on {parent ? <Link to={parentUrl!} className="text-marine-5 hover:underline">{parent.name}</Link> : parentUrl ? <a href={parentUrl} target="_blank" rel="noopener noreferrer" className="text-marine-5 hover:underline">{basedOn}</a> : basedOn}</p> : null}
+        {basedOn ? <p className="tone truncate text-xs text-abyss-5">Based on {parent ? <Link to={parentUrl!} className="text-marine-5 hover:underline">{parent.name}</Link> : parentUrl ? <a href={parentUrl} target="_blank" rel="noopener noreferrer" className="text-marine-5 hover:underline">{basedOn}</a> : basedOn}</p> : null}
       </div>
-      <div className="hidden w-52 shrink-0 flex-col items-start gap-1 lg:flex" aria-label={tags.length ? "Tags" : undefined}>
+      <div className="tone hidden w-52 shrink-0 flex-col items-start gap-1 lg:flex" aria-label={tags.length ? "Tags" : undefined}>
         {tags.slice(0, 2).map((tag, index) => <div key={tag.id} className="flex max-w-full items-center gap-1">
           <span className="inline-flex h-6 min-w-0 items-center gap-1 whitespace-nowrap rounded border border-carbon-5 bg-abyss-0 px-2 text-xs text-abyss-9" title={tag.hint}><span aria-hidden>{tag.emoji}</span>{tag.label}</span>
           {index === 1 && tags.length > 2 ? <span tabIndex={0} className="inline-flex h-6 shrink-0 items-center rounded border border-carbon-5 bg-carbon-1 px-2 text-xs text-abyss-5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-marine-2" title={tags.slice(2).map((tag) => tag.label).join(", ")} aria-label={`${tags.length - 2} more tags: ${tags.slice(2).map((tag) => tag.label).join(", ")}`}>+{tags.length - 2}</span> : null}
         </div>)}
       </div>
-      <div className="hidden shrink-0 flex-col gap-1 text-xs text-abyss-5 max-sm:flex md:flex md:w-28">
+      <div className="tone hidden shrink-0 flex-col gap-1 text-xs text-abyss-5 max-sm:flex md:flex md:w-28">
         {comments || newTabOnly ? <Link to={viewerUrl} className="flex items-center gap-1 hover:text-marine-5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-marine-2" aria-label={`${comments} comments${unread ? `, ${unread} new` : ""}`}><MessageSquare className="h-3.5 w-3.5" />{comments}{unread ? <span className="pixel-notch bg-marine-5 px-1 text-[10px] leading-4 text-abyss-0">{unread} new</span> : null}</Link> : <span className="invisible flex items-center gap-1" aria-hidden><MessageSquare className="h-3.5 w-3.5" />0</span>}
         {views ? <span className="hidden items-center gap-1 md:flex" title={`${views} ${views === 1 ? "person has" : "people have"} opened this`}><Eye className="h-3.5 w-3.5" />{views}</span> : <span className="invisible hidden items-center gap-1 md:flex" aria-hidden><Eye className="h-3.5 w-3.5" />0</span>}
       </div>

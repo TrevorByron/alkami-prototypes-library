@@ -22,7 +22,7 @@ export const systemUpdates: SystemUpdate[] = [
     title: "Dark mode and calmer previews",
     changes: [
       { kind: "new", text: "Dark mode. The sun and moon button in the header switches it on or off. Until you pick, the site follows your computer’s light or dark setting." },
-      { kind: "improved", text: "Cards and list rows sit in grayscale until you hover over one, then come into full color and their preview lifts slightly." },
+      { kind: "improved", text: "Previews, avatars and badges on cards and list rows sit in grayscale until you hover over one, then come into full color and the preview lifts slightly. Buttons stay in color." },
     ],
   },
   {

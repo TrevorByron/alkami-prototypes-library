@@ -302,15 +302,16 @@
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Crect x='7' y='7' width='2' height='2' fill='%23272b33'/%3E%3C/svg%3E");
   }
 
-  /* Library cards and rows sit in grayscale (preview, buttons, badges and
-     all) so the library reads calm, and come into full color when you hover
-     or focus one. No filter at all once active, so tooltips stack normally. */
-  .tone-on-hover {
+  /* In library cards and rows, the parts marked .tone (preview, avatar,
+     badges, tags, links) sit in grayscale so the library reads calm, and come
+     into full color when you hover or focus the card or row. The buttons stay
+     in color throughout. */
+  .tone-on-hover .tone {
     filter: grayscale(1);
     transition: filter 200ms ease-out;
   }
-  .tone-on-hover:hover,
-  .tone-on-hover:focus-within {
+  .tone-on-hover:hover .tone,
+  .tone-on-hover:focus-within .tone {
     filter: none;
   }
 
@@ -386,7 +387,7 @@
   @media (prefers-reduced-motion: reduce) {
     .pixel-cursor::after, .pixel-critter-peek, .pixel-critter-idle { animation: none; }
     .pixel-lift, .pixel-lift:hover, .pixel-lift:focus-within { transform: none; transition: none; }
-    .tone-on-hover, .preview-lift { transition: none; }
+    .tone-on-hover .tone, .preview-lift { transition: none; }
     .group:hover .preview-lift, .group:focus-within .preview-lift { transform: none; box-shadow: none; }
   }
 }
