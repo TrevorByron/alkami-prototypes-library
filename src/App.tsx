@@ -1,6 +1,6 @@
 import { useEffect, useId, useState } from "react";
 import { Link, Route, Routes } from "react-router-dom";
-import { ArrowDownUp, Check, ChevronDown, ExternalLink, Eye, Hammer, Info, LayoutGrid, List, ListFilter, MessageSquare, Pencil, Plus, RotateCcw, Search, Users, X } from "lucide-react";
+import { ArrowDownUp, Check, ChevronDown, ExternalLink, Eye, Hammer, Info, LayoutGrid, List, ListFilter, MessageSquare, Moon, Pencil, Plus, RotateCcw, Search, Users, X } from "lucide-react";
 
 import { useAuth } from "@/auth/AuthProvider";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
@@ -38,6 +38,7 @@ import { EditDetailsLauncher } from "@/components/EditDetailsDialog";
 import { formatExact, lastUpdatedAt } from "@/lib/lastUpdated";
 import { launchUrl } from "@/lib/startPath";
 import { thumbnailOf } from "@/lib/thumbnails";
+import { isAsleep, sleepHint, sleepLabel } from "@/lib/sleep";
 import { cn } from "@/lib/utils";
 import type { PrototypeSummary } from "@/lib/types";
 import { SignIn } from "@/pages/SignIn";
@@ -353,16 +354,19 @@ function usePrototypeFacts(prototype: PrototypeSummary, related: PrototypeSummar
   // site, its handoff notes and its code in new tabs, and its name and
   // comments link lead to its page for the conversation.
   const newTabOnly = opensInNewTabOnly(prototype);
-  return { owned, platform, viewerUrl, comments, unread, views, isNew, basedOn, parent, parentUrl, newTabOnly };
+  // Prototyping in MANTL took the preview down after 30 idle days; opening it wakes it.
+  const asleep = isAsleep(prototype);
+  return { owned, platform, viewerUrl, comments, unread, views, isNew, basedOn, parent, parentUrl, newTabOnly, asleep };
 }
 
 function PrototypeCard({ prototype, related = [], onTagsChange }: { prototype: PrototypeSummary; related?: PrototypeSummary[]; onTagsChange: (tags: string[]) => void }) {
   const [editOpen, setEditOpen] = useState(false);
-  const { owned, platform, viewerUrl, comments, unread, views, isNew, basedOn, parent, parentUrl, newTabOnly } = usePrototypeFacts(prototype, related);
+  const { owned, platform, viewerUrl, comments, unread, views, isNew, basedOn, parent, parentUrl, newTabOnly, asleep } = usePrototypeFacts(prototype, related);
   // The card no longer clips (its keycaps' tooltips rise above it), so the preview rounds its own top corners.
   const previewClass = "tone preview-lift relative block h-44 overflow-hidden rounded-t-[6px] border-b-2 border-carbon-2 bg-carbon-1 focus-visible:outline-none";
   const preview = <>
     {isNew ? <span className="pixel-notch absolute left-3 top-3 z-10 bg-tiaga-6 px-2 py-0.5 font-pixel text-xs text-abyss-0">New</span> : null}
+    {asleep ? <span className="pixel-notch absolute right-3 top-3 z-10 flex items-center gap-1 bg-carbon-9 px-2 py-0.5 font-pixel text-xs text-abyss-0" title={sleepHint(prototype)}><Moon className="h-3 w-3" />{sleepLabel(prototype)}</span> : null}
     <div className="h-full w-full">{thumbnailOf(prototype) ? <img src={thumbnailOf(prototype) ?? ""} alt="" loading="lazy" className={cn("h-full w-full object-cover", prototype.custom_thumbnail_url ? "object-center" : "object-left-top")} /> : platform?.external ? <PlatformPreview platform={platform} /> : prototype.embed_mode === "live" && !newTabOnly ? <div className="pointer-events-none absolute left-0 top-0 h-[720px] w-[1280px] origin-top-left scale-[0.3] bg-abyss-0"><iframe title={`${prototype.name} preview`} src={prototype.url} loading="lazy" tabIndex={-1} className="h-full w-full border-0" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads" /></div> : newTabOnly ? <MantlPreview prototype={prototype} /> : <div className="flex h-full items-center justify-center text-xs text-abyss-5">Opens in a new tab</div>}</div>
   </>;
 
@@ -384,6 +388,7 @@ function PrototypeCard({ prototype, related = [], onTagsChange }: { prototype: P
           {comments || newTabOnly ? <><span aria-hidden>·</span><Link to={viewerUrl} className="flex shrink-0 items-center gap-1 hover:text-marine-5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-marine-2" aria-label={`${comments} comments${unread ? `, ${unread} new` : ""}`}><MessageSquare className="h-3.5 w-3.5" />{comments}{unread ? <span className="pixel-notch bg-marine-5 px-1 text-[10px] leading-4 text-abyss-0">{unread} new</span> : null}</Link></> : null}
           {views ? <><span aria-hidden>·</span><span className="flex shrink-0 items-center gap-1" title={`${views} ${views === 1 ? "person has" : "people have"} opened this`}><Eye className="h-3.5 w-3.5" />{views}</span></> : null}
         </div>
+        {asleep ? <p className="tone flex items-center gap-1 text-xs text-abyss-5"><Moon className="h-3.5 w-3.5 shrink-0" />{sleepHint(prototype)}</p> : null}
         {basedOn ? <p className="tone text-xs text-abyss-5">Based on {parent ? <Link to={parentUrl!} className="text-marine-5 hover:underline">{parent.name}</Link> : parentUrl ? <a href={parentUrl} target="_blank" rel="noopener noreferrer" className="text-marine-5 hover:underline">{basedOn}</a> : basedOn}</p> : null}
         <div className="mt-auto flex flex-wrap items-center gap-2 pt-2 [&_svg]:!h-4 [&_svg]:!w-4">
           {newTabOnly ? <NewTabLinks prototype={prototype} /> : <>
@@ -403,7 +408,7 @@ function PrototypeCard({ prototype, related = [], onTagsChange }: { prototype: P
 // list stays light. On a narrow screen the tags hide and the actions wrap below.
 function PrototypeRow({ prototype, related = [], onTagsChange }: { prototype: PrototypeSummary; related?: PrototypeSummary[]; onTagsChange: (tags: string[]) => void }) {
   const [editOpen, setEditOpen] = useState(false);
-  const { owned, viewerUrl, comments, unread, views, isNew, basedOn, parent, parentUrl, newTabOnly } = usePrototypeFacts(prototype, related);
+  const { owned, viewerUrl, comments, unread, views, isNew, basedOn, parent, parentUrl, newTabOnly, asleep } = usePrototypeFacts(prototype, related);
   const thumbnail = thumbnailOf(prototype);
   const thumbClass = "tone preview-lift relative block h-[58px] w-[104px] shrink-0 overflow-hidden rounded-md border-2 border-carbon-2 bg-carbon-1 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-marine-2";
   const thumb = <>
@@ -425,6 +430,7 @@ function PrototypeRow({ prototype, related = [], onTagsChange }: { prototype: Pr
           <span aria-hidden>·</span>
           <span className="shrink-0" title={`Last updated ${formatExact(lastUpdatedAt(prototype))}`}>Updated {formatRelativeTime(lastUpdatedAt(prototype))}</span>
         </div>
+        {asleep ? <p className="tone flex min-w-0 items-center gap-1 text-xs text-abyss-5"><Moon className="h-3.5 w-3.5 shrink-0" /><span className="truncate">{sleepHint(prototype)}</span></p> : null}
         {basedOn ? <p className="tone truncate text-xs text-abyss-5">Based on {parent ? <Link to={parentUrl!} className="text-marine-5 hover:underline">{parent.name}</Link> : parentUrl ? <a href={parentUrl} target="_blank" rel="noopener noreferrer" className="text-marine-5 hover:underline">{basedOn}</a> : basedOn}</p> : null}
       </div>
       <div className="tone hidden w-52 shrink-0 flex-col items-start gap-1 lg:flex" aria-label={tags.length ? "Tags" : undefined}>

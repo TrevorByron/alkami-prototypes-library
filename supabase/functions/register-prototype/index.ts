@@ -10,6 +10,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { json } from "../_shared/auth.ts";
+import { timingSafeEqual } from "../_shared/mantl.ts";
 
 type Payload = {
   name: string;
@@ -32,6 +33,12 @@ type Payload = {
   created: string | null;
   /** When this prototype itself was last shared, from its gallery metadata. */
   updated: string | null;
+  /**
+   * Sleep for idle previews: true when the sleep workflow took the preview
+   * down, false when it is live again (wake or re-share). Left out, the row's
+   * sleep state is not touched (every publish re-registers every prototype).
+   */
+  asleep: boolean | null;
 };
 
 const BOT_EMAIL = (Deno.env.get("MANTL_BOT_EMAIL") ?? "prototyping-in-mantl@alkami.com").trim().toLowerCase();
@@ -41,15 +48,6 @@ const THUMBNAIL_LIMIT = 4 * 1024 * 1024;
 // The library's viewer shows its sign-in card for this prefix (ViewerPage.tsx,
 // needsSignIn): the Pages site is private to the GitHub organisation.
 const EMBED_REASON = "This URL requires sign-in to GitHub (the preview is on a private GitHub Pages site). If the frame stays blank after signing in, open it in a new tab.";
-
-function timingSafeEqual(a: string, b: string) {
-  const left = new TextEncoder().encode(a);
-  const right = new TextEncoder().encode(b);
-  if (left.length !== right.length) return false;
-  let diff = 0;
-  for (let index = 0; index < left.length; index += 1) diff |= left[index] ^ right[index];
-  return diff === 0;
-}
 
 function text(value: unknown, max = 500) {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
@@ -101,6 +99,7 @@ function parse(body: unknown): Payload | string {
     thumbnail,
     created: isoDate(input.created),
     updated: isoDate(input.updated),
+    asleep: typeof input.asleep === "boolean" ? input.asleep : null,
   };
 }
 
@@ -166,7 +165,7 @@ Deno.serve(async (request) => {
   try {
     const { data: existing, error: lookupError } = await admin
       .from("prototypes")
-      .select("id, archived_at, thumbnail_url")
+      .select("id, archived_at, thumbnail_url, asleep_at")
       .eq("source", "mantl")
       .eq("source_key", payload.branch)
       .maybeSingle();
@@ -208,6 +207,10 @@ Deno.serve(async (request) => {
         registered_at: new Date().toISOString(),
       },
       archived_at: payload.archived ? new Date().toISOString() : null,
+      // Asleep: keep the time it first went to sleep. Awake: also forget any
+      // wake request, so wake-prototype can start the next one at once.
+      ...(payload.asleep === true ? { asleep_at: (existing?.asleep_at as string | null) ?? new Date().toISOString() } : {}),
+      ...(payload.asleep === false ? { asleep_at: null, wake_requested_at: null } : {}),
     };
 
     let id: string;
@@ -238,7 +241,7 @@ Deno.serve(async (request) => {
     }
 
     const appUrl = Deno.env.get("APP_URL")?.replace(/\/$/, "");
-    return json({ ok: true, id, created: !existing, archived: payload.archived, thumbnail: Boolean(thumbnailUrl), url: appUrl ? `${appUrl}/#/p/${id}` : null });
+    return json({ ok: true, id, created: !existing, archived: payload.archived, asleep: payload.asleep, thumbnail: Boolean(thumbnailUrl), url: appUrl ? `${appUrl}/#/p/${id}` : null });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     return json({ error: message }, 500);

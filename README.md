@@ -57,6 +57,32 @@ Downloads from that repository (the template zip and each prototype's "Build on 
 5. Deploy `download-asset` normally (JWT verification on): `npx supabase functions deploy download-asset --project-ref <ref>`.
 6. Add the Edge Function secret `GITHUB_ASSET_TOKEN`: a GitHub token that can read that repository's releases. A fine-grained personal access token limited to `myfintech/prototyping-in-mantl` with Contents: read is enough; `MANTL_REPOSITORY` overrides the repository name. Without the secret the buttons fall back to the plain GitHub links.
 
+### Sleep for idle previews
+
+The repository's GitHub Pages site has a 1 GB limit, so a preview nobody has opened for 30 days is put to sleep (taken down; its row, comments, handoff notes and code stay). Opening it wakes it in about 15 minutes. The Pages site is static and cannot hold a GitHub token, so the waking goes through here. Three more Edge Functions, all deployed **without JWT verification** (nobody is signed in when they are called):
+
+| Function | Called by | What it does |
+|---|---|---|
+| `record-view` | the Pages site, on every preview open (`navigator.sendBeacon`) | `POST {"name"}` (JSON or `text/plain`) moves `last_viewed_at` forward, at most once an hour. 204, or 404 for an unknown name. Browsers only from `PAGES_ORIGIN`. |
+| `prototype-activity` | the daily `sleep-idle.yml` workflow | `GET` with `x-register-secret: MANTL_REGISTER_SECRET` returns `{ prototypes: [{ name, last_viewed_at, asleep_at, last_published_at }] }` for live (not archived) MANTL prototypes. If it does not answer 200, the workflow sleeps nothing. |
+| `wake-prototype` | the gallery's 404 page | `POST {"name"}` starts the repository's `wake.yml` (`workflow_dispatch` on `main`, input `name`) if the prototype is asleep and no wake was started in the last 20 minutes. Answers `{ status: "waking" \| "already-waking" \| "awake" }`. Browsers only from `PAGES_ORIGIN`. |
+
+`register-prototype` takes an optional `asleep` boolean: `true` (from the sleep workflow) sets `asleep_at`, `false` (after a wake or a re-share) clears `asleep_at` and `wake_requested_at`. Left out, it changes neither, so ordinary publishes leave the sleep state alone. Opening a MANTL prototype's page here also counts as a view (the `record_prototype_view` RPC, called from `recordView`), and its card, list row and page say "Asleep: opening wakes it (about 15 min)", or "Waking up" for 20 minutes after a wake.
+
+7. Apply `20261211090000_prototype_sleep.sql` (adds `last_viewed_at`, `asleep_at` and `wake_requested_at`, starts every MANTL row's `last_viewed_at` at its last share or last view, and adds `record_prototype_view`).
+8. Add the Edge Function secrets:
+   - `PAGES_ORIGIN`: the Pages site's origin, scheme and host only, no path (for example `https://<id>.pages.github.io`). Several may be given, comma-separated.
+   - `GITHUB_ACTIONS_TOKEN`: a fine-grained personal access token limited to `myfintech/prototyping-in-mantl` with **Actions: read and write** and nothing else. `MANTL_REPOSITORY` overrides the repository name here too.
+9. Deploy (and redeploy `register-prototype`, which now accepts `asleep`):
+
+   ```bash
+   npx supabase functions deploy register-prototype --no-verify-jwt --project-ref <ref>
+   npx supabase functions deploy record-view --no-verify-jwt --project-ref <ref>
+   npx supabase functions deploy prototype-activity --no-verify-jwt --project-ref <ref>
+   npx supabase functions deploy wake-prototype --no-verify-jwt --project-ref <ref>
+   ```
+10. In the GitHub repository, the sleep workflow reads `https://<ref>.supabase.co/functions/v1/prototype-activity` with the existing `ALKAMI_PROTOTYPES_REGISTER_SECRET`; the Pages site calls `record-view` and `wake-prototype` at the same base URL.
+
 ## Deploying to GitLab Pages
 
 The default branch publishes the Vite build through the `pages` job. The Vite base path is derived from `CI_PAGES_URL`, so project Pages URLs work without a SPA fallback.
@@ -68,7 +94,7 @@ Add these GitLab CI variables before deploying:
 - `SUPABASE_PROJECT_REF`
 - `SUPABASE_ACCESS_TOKEN`
 
-The `deploy-functions` job is manual and deploys `check-embed`, `slack-directory`, and `notify-slack`. Function secrets are configured in Supabase, never in GitLab source files.
+The `deploy-functions` job is manual and deploys every Edge Function: `check-embed`, `slack-directory`, `notify-slack` and `download-asset` with JWT verification, and `register-prototype`, `record-view`, `prototype-activity` and `wake-prototype` without it. Function secrets are configured in Supabase, never in GitLab source files.
 
 ## Review flow
 

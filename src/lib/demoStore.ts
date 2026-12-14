@@ -180,7 +180,7 @@ export function seedDemoProfile() {
 
   const prototypes: PrototypeSummary[] = [
     proto("seed-mine-1", "Cross-sells setup", "https://example.pages.github.io/cross-sells-setup/", "demo-user", ["working"], 22, { surface: "console", source: "mantl", source_key: "proto/cross-sells-setup", source_meta: { name: "cross-sells-setup", based_on: null } }),
-    proto("seed-mine-2", "AI document processing", "https://example.pages.github.io/ai-document-processing/", "demo-user", ["review", "exploratory"], 40, { surface: "console", source: "mantl", source_key: "proto/ai-document-processing", source_meta: { name: "ai-document-processing", based_on: "Document intake" } }),
+    proto("seed-mine-2", "AI document processing", "https://example.pages.github.io/ai-document-processing/", "demo-user", ["review", "exploratory"], 40, { surface: "console", source: "mantl", source_key: "proto/ai-document-processing", source_meta: { name: "ai-document-processing", based_on: "Document intake" }, asleep_at: day(10) }),
     proto("seed-mine-3", "Onboarding flow", "https://claude.ai/public/artifacts/placeholder-onboarding", "demo-user", ["concept"], 120, {}),
     proto("seed-mine-4", "Rate calculator", "https://rate-calculator.replit.app", "demo-user", ["tool"], 210, { surface: "console" }),
     proto("seed-mine-5", "Pixel pong", "https://pixel-pong.replit.app", "demo-user", ["fun"], 300, {}),

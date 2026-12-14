@@ -4,12 +4,14 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { InfoBanner } from "@/components/ui/info-banner";
 import { recordView } from "@/lib/activity";
 import { startDownload } from "@/lib/downloadAsset";
 import type { PrototypeSummary } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { launchUrl } from "@/lib/startPath";
 import { thumbnailOf } from "@/lib/thumbnails";
+import { isAsleep, isWaking, sleepHint } from "@/lib/sleep";
 
 // A square keycap with one icon and a tooltip, the same treatment as the
 // Prototyping in MANTL gallery: a 2px border on a solid bottom edge, pressed
@@ -51,7 +53,7 @@ export function NewTabLinks({ prototype }: { prototype: PrototypeSummary }) {
   };
   return (
     <>
-      <Button asChild><a href={launchUrl(prototype)} target="_blank" rel="noopener noreferrer" onClick={() => void recordView(prototype.id)} aria-label={`Open ${prototype.name} in a new tab`}><ExternalLink />Open</a></Button>
+      <Button asChild><a href={launchUrl(prototype)} target="_blank" rel="noopener noreferrer" onClick={() => void recordView(prototype.id)} aria-label={`Open ${prototype.name} in a new tab`} title={isAsleep(prototype) ? sleepHint(prototype) : undefined}><ExternalLink />Open</a></Button>
       {meta?.handoff_url ? <IconLink href={meta.handoff_url} label="Handoff" tip="Handoff notes: what was built and how, for engineers"><FileText /></IconLink> : null}
       {meta?.code_url ? <IconLink href={meta.code_url} label="Code" tip={`The code on GitHub${meta.branch ? ` (branch ${meta.branch})` : ""}`}><Code2 /></IconLink> : null}
       {download ? <IconLink href={download} onClick={buildOnThis} label="Build on this" tip="Build on this: downloads a copy of this prototype. Open it in Claude Code and say “share this” to publish your own version.">{pending ? <Loader2 className="animate-spin" /> : <GitFork />}</IconLink> : null}
@@ -82,6 +84,7 @@ export function NewTabStage({ prototype }: { prototype: PrototypeSummary }) {
       <a href={launchUrl(prototype)} target="_blank" rel="noopener noreferrer" onClick={() => void recordView(prototype.id)} aria-label={`Open ${prototype.name} in a new tab`} className="block border-b-2 border-carbon-2 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-marine-2">
         {thumbnailOf(prototype) ? <img src={thumbnailOf(prototype) ?? ""} alt="" className="block w-full object-cover object-left-top" /> : <MantlPreview prototype={prototype} large />}
       </a>
+      {isAsleep(prototype) ? <InfoBanner type="warning" className="mx-6 mt-6" title={isWaking(prototype) ? "Waking up: back in about 15 minutes" : "Asleep: opening it wakes it"}>{isWaking(prototype) ? "Someone just opened it, so its preview is being rebuilt. Open it again in a few minutes." : "Nobody opened this preview for 30 days, so it was taken down to save space. Open it and it comes back in about 15 minutes; comments, handoff notes and code are all still here."}</InfoBanner> : null}
       <div className="flex flex-wrap items-center gap-4 p-6">
         <p className="min-w-0 flex-1 text-sm text-abyss-5">This prototype opens in its own tab. If GitHub asks, sign in there to view it. Leave feedback in the comments here.</p>
         <div className="flex flex-wrap gap-2 [&_svg]:!h-4 [&_svg]:!w-4"><NewTabLinks prototype={prototype} /></div>

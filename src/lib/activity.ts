@@ -57,7 +57,13 @@ export async function recordView(prototypeId: string) {
   const { data } = await supabase.auth.getSession();
   const viewerId = data.session?.user.id;
   if (!viewerId) return;
-  const { error } = await supabase.from("prototype_views").upsert({ prototype_id: prototypeId, viewer_id: viewerId, viewed_at: new Date().toISOString() }, { onConflict: "prototype_id,viewer_id" });
+  const [{ error }, activity] = await Promise.all([
+    supabase.from("prototype_views").upsert({ prototype_id: prototypeId, viewer_id: viewerId, viewed_at: new Date().toISOString() }, { onConflict: "prototype_id,viewer_id" }),
+    // For Prototyping in MANTL: keeps its preview awake (last_viewed_at; a
+    // no-op for other prototypes and at most one write an hour).
+    supabase.rpc("record_prototype_view", { target: prototypeId }),
+  ]);
   // Quiet for the member, but visible in the console: a view that is not saved is why an award such as Window Shopper would not unlock.
   if (error) console.warn("Could not record the view:", error.message);
+  if (activity.error) console.warn("Could not record the preview's last view:", activity.error.message);
 }

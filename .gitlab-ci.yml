@@ -24,6 +24,10 @@ deploy-functions:
     - npx supabase functions deploy download-asset --project-ref "$SUPABASE_PROJECT_REF"
     # Called by GitHub Actions with a shared secret, not by a signed-in member.
     - npx supabase functions deploy register-prototype --no-verify-jwt --project-ref "$SUPABASE_PROJECT_REF"
+    # Called by the Prototyping in MANTL Pages site and its sleep workflow (README, "Sleep for idle previews").
+    - npx supabase functions deploy record-view --no-verify-jwt --project-ref "$SUPABASE_PROJECT_REF"
+    - npx supabase functions deploy prototype-activity --no-verify-jwt --project-ref "$SUPABASE_PROJECT_REF"
+    - npx supabase functions deploy wake-prototype --no-verify-jwt --project-ref "$SUPABASE_PROJECT_REF"
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
       when: manual
