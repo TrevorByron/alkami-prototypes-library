@@ -40,6 +40,12 @@ export type PrototypeSummary = {
   open_comment_count: number;
   /** When each comment on it was posted; the library counts the unread ones. */
   comment_times?: string[];
+  /** For mantl: when anyone last opened the preview (the sleep workflow reads it). */
+  last_viewed_at?: string | null;
+  /** For mantl: set while the preview is asleep (taken down after 30 idle days). */
+  asleep_at?: string | null;
+  /** For mantl: when waking it was last started (the rebuild takes about 15 minutes). */
+  wake_requested_at?: string | null;
   /** How many members have opened it (prototype_views). */
   view_count?: number;
 };
