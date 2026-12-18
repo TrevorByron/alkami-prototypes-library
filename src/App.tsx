@@ -8,7 +8,9 @@ import { AddPrototypeDialog } from "@/components/AddPrototypeDialog";
 import { AppMark } from "@/components/AppMark";
 import { PlatformPreview } from "@/components/Platform";
 import { GithubLinkPrompt } from "@/components/GithubLinkPrompt";
+import { CollaboratorAvatars } from "@/components/CollaboratorAvatars";
 import { HowItWorks } from "@/components/HowItWorks";
+import { InviteBanner } from "@/components/InviteBanner";
 import { UpdatesSheet } from "@/components/UpdatesSheet";
 import { MantlPreview, NewTabLinks } from "@/components/NewTabLinks";
 import { PixelRunner } from "@/components/PixelRunner";
@@ -127,6 +129,8 @@ function Library() {
             <Button size="lg" className="shrink-0" onClick={() => setAddOpen(true)}><Plus />Add prototype</Button>
           </div>
         </section>
+
+        <InviteBanner prototypes={prototypes} />
 
         <div className="mb-6 grid gap-4 sm:grid-cols-3">
           <StatCard icon={<LayoutGrid />} tone="marine" label="Shared library" value={prototypes.length} unit={prototypes.length === 1 ? "prototype" : "prototypes"} />
@@ -387,6 +391,7 @@ function PrototypeCard({ prototype, related = [], onTagsChange }: { prototype: P
         <div className="tone flex min-w-0 items-center gap-1.5 text-xs text-abyss-5">
           <UserAvatar id={prototype.owner_id} name={prototype.owner_name} className="h-5 w-5 text-[10px]" />
           <span className="truncate" title={prototype.source === "mantl" && prototype.source_meta?.author ? `Shared from GitHub as ${prototype.source_meta.author}` : undefined}>{displayName(prototype.owner_name)}</span>
+          <CollaboratorAvatars prototypeId={prototype.id} />
           <span aria-hidden>·</span>
           <span className="shrink-0" title={`Last updated ${formatExact(lastUpdatedAt(prototype))}`}>Updated {formatRelativeTime(lastUpdatedAt(prototype))}</span>
           {comments || newTabOnly ? <><span aria-hidden>·</span><Link to={viewerUrl} className="flex shrink-0 items-center gap-1 hover:text-marine-5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-marine-2" aria-label={`${comments} comments${unread ? `, ${unread} new` : ""}`}><MessageSquare className="h-3.5 w-3.5" />{comments}{unread ? <span className="pixel-notch bg-marine-5 px-1 text-[10px] leading-4 text-abyss-0">{unread} new</span> : null}</Link></> : null}
@@ -431,6 +436,7 @@ function PrototypeRow({ prototype, related = [], onTagsChange }: { prototype: Pr
         <div className="tone flex min-w-0 items-center gap-1.5 text-xs text-abyss-5">
           <UserAvatar id={prototype.owner_id} name={prototype.owner_name} className="h-5 w-5 text-[10px]" />
           <span className="truncate" title={prototype.source === "mantl" && prototype.source_meta?.author ? `Shared from GitHub as ${prototype.source_meta.author}` : undefined}>{displayName(prototype.owner_name)}</span>
+          <CollaboratorAvatars prototypeId={prototype.id} />
           <span aria-hidden>·</span>
           <span className="shrink-0" title={`Last updated ${formatExact(lastUpdatedAt(prototype))}`}>Updated {formatRelativeTime(lastUpdatedAt(prototype))}</span>
         </div>
