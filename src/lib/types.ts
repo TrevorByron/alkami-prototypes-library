@@ -32,6 +32,8 @@ export type PrototypeSummary = {
   thumbnail_changes?: number;
   /** When the prototype was last re-published; unset until the last-published migration is applied. */
   last_published_at?: string | null;
+  /** For mantl: the GitHub login that last shared it. The owner does not change when someone else shares. */
+  last_shared_by?: string | null;
   /** Added to url when launching, so people land on the prototype (see startPath.ts). */
   start_path?: string | null;
   created_by: string;
@@ -48,6 +50,18 @@ export type PrototypeSummary = {
   wake_requested_at?: string | null;
   /** How many members have opened it (prototype_views). */
   view_count?: number;
+};
+
+export type CollaboratorStatus = "pending" | "accepted" | "declined";
+
+/** An invitation to collaborate on a prototype, and its answer. */
+export type Collaborator = {
+  prototype_id: string;
+  profile_id: string;
+  invited_by: string;
+  status: CollaboratorStatus;
+  invited_at: string;
+  accepted_at: string | null;
 };
 
 export type SlackUser = {

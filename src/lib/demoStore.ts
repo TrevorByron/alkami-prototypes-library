@@ -1,5 +1,5 @@
 import type { PrototypeSurfaceId } from "@/lib/surfaces";
-import type { CommentAuthor, CommentRecord, PrototypeSummary, ReplyRecord, SlackChannel, SlackDirectory, SlackUser, Viewport } from "@/lib/types";
+import type { Collaborator, CommentAuthor, CommentRecord, PrototypeSummary, ReplyRecord, SlackChannel, SlackDirectory, SlackUser, Viewport } from "@/lib/types";
 
 const prototypesKey = "commentor:demo:prototypes";
 const commentsKey = "commentor:demo:comments";
@@ -7,6 +7,7 @@ const repliesKey = "commentor:demo:replies";
 const upvotesKey = "commentor:demo:upvotes";
 const viewsKey = "commentor:demo:views";
 const githubKey = "commentor:demo:github";
+const collaboratorsKey = "commentor:demo:collaborators";
 
 export type GithubIdentity = { profile_id: string; login: string; linked: boolean };
 
@@ -143,10 +144,31 @@ export function toggleDemoUpvote(commentId: string) {
 }
 
 export function clearDemoData() {
-  [prototypesKey, commentsKey, repliesKey, upvotesKey].forEach((key) => window.localStorage.removeItem(key));
+  [prototypesKey, commentsKey, repliesKey, upvotesKey, collaboratorsKey].forEach((key) => window.localStorage.removeItem(key));
 }
 
 export function isDemoUser(userId: string) { return userId === demoProfile.id; }
+
+// Collaboration in demo mode. The first time a prototype owned by "Demo owner"
+// exists, one pending invitation for the demo member is added, so the accept
+// flow can be tried without a second account.
+export function listDemoCollaborators(): Collaborator[] {
+  if (window.localStorage.getItem(collaboratorsKey) === null) {
+    const target = read<PrototypeSummary>(prototypesKey).find((prototype) => prototype.owner_id === "demo-owner");
+    if (!target) return [];
+    write<Collaborator>(collaboratorsKey, [{ prototype_id: target.id, profile_id: demoProfile.id, invited_by: "demo-owner", status: "pending", invited_at: now(), accepted_at: null }]);
+  }
+  return read<Collaborator>(collaboratorsKey);
+}
+
+export function saveDemoCollaborators(rows: Collaborator[]) { write<Collaborator>(collaboratorsKey, rows); }
+
+export function listDemoMembers() {
+  return [
+    { id: demoProfile.id, name: demoProfile.name, email: demoProfile.email, avatar_url: null as string | null },
+    ...demoDirectory.users.map((person) => ({ id: person.id, name: person.name, email: null as string | null, avatar_url: person.avatar_url })),
+  ];
+}
 
 export function demoSlackUser(id: string): SlackUser | undefined { return demoDirectory.users.find((user) => user.id === id); }
 export function demoSlackChannel(id: string): SlackChannel | undefined { return demoDirectory.channels.find((channel) => channel.id === id); }
