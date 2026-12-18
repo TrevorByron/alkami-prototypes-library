@@ -188,7 +188,7 @@ const isEmojiOnly = (text: string) => emojiOnly.test(text) && hasEmoji.test(text
 
 const isLateNight = (isoTime: string) => { const hour = new Date(isoTime).getHours(); return hour >= 22 || hour < 4; };
 
-export function computeMemberStats(userId: string | undefined, prototypes: PrototypeSummary[], activity: MemberActivity, joinedAt?: string, now = Date.now()): MemberStats {
+export function computeMemberStats(userId: string | undefined, prototypes: PrototypeSummary[], activity: MemberActivity, joinedAt?: string, now = Date.now(), collaborating: ReadonlySet<string> = new Set()): MemberStats {
   const mine = prototypes.filter((prototype) => prototype.owner_id === userId);
   const ownedIds = new Set(mine.map((prototype) => prototype.id));
   const others = prototypes.filter((prototype) => prototype.owner_id !== userId);
@@ -203,7 +203,7 @@ export function computeMemberStats(userId: string | undefined, prototypes: Proto
 
   return {
     prototypes: mine.length,
-    othersViewed: new Set(activity.viewedPrototypeIds.filter((id) => !ownedIds.has(id))).size,
+    othersViewed: new Set(activity.viewedPrototypeIds.filter((id) => !ownedIds.has(id) && !collaborating.has(id))).size,
     comments: myComments.length,
     replies: activity.replies,
     tools: tools.size,

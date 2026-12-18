@@ -14,6 +14,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useMemberActivity } from "@/hooks/useMemberActivity";
 import { usePrototypes } from "@/hooks/usePrototypes";
 import { computeMemberStats, evaluateAwards } from "@/lib/awards";
+import { useCollaboration } from "@/lib/collaborators";
 import { displayName } from "@/lib/names";
 import type { PrototypeSummary } from "@/lib/types";
 
@@ -66,7 +67,10 @@ function ProfileBody({ name }: { name: string }) {
     [prototypes, user?.id],
   );
 
-  const statuses = useMemo(() => evaluateAwards(computeMemberStats(user?.id, prototypes, activity, user?.created_at)), [prototypes, activity, user?.id]);
+  const { collaborators } = useCollaboration();
+  // Prototypes you collaborate on are not "built by someone else", so opening them does not count for Window Shopper.
+  const collaborating = useMemo(() => new Set(collaborators.filter((row) => row.profile_id === user?.id && row.status === "accepted").map((row) => row.prototype_id)), [collaborators, user?.id]);
+  const statuses = useMemo(() => evaluateAwards(computeMemberStats(user?.id, prototypes, activity, user?.created_at, Date.now(), collaborating)), [prototypes, activity, user?.id, user?.created_at, collaborating]);
 
   return (
     <>

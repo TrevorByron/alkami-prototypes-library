@@ -165,7 +165,7 @@ Deno.serve(async (request) => {
   try {
     const { data: existing, error: lookupError } = await admin
       .from("prototypes")
-      .select("id, archived_at, thumbnail_url, asleep_at")
+      .select("id, archived_at, thumbnail_url, asleep_at, owner_id, source_meta")
       .eq("source", "mantl")
       .eq("source_key", payload.branch)
       .maybeSingle();
@@ -177,11 +177,17 @@ Deno.serve(async (request) => {
       payload.pages ? `${payload.pages} recorded page${payload.pages === 1 ? "" : "s"}.` : null,
       "Pages open and interact; nothing saves.",
     ].filter(Boolean).join(" ");
+    // Once a prototype has an owner, a later share (by a collaborator, say)
+    // does not change its author: the owner stays the owner. Who shared this
+    // time goes in last_shared_by.
+    const previousAuthor = (existing?.source_meta as { author?: string } | null | undefined)?.author;
+    const author = existing?.owner_id && previousAuthor ? previousAuthor : payload.author;
     const fields = {
       name: payload.title,
       url: payload.previewUrl,
       description,
       owner_name: payload.author,
+      last_shared_by: payload.author,
       embed_mode: "live",
       embed_reason: EMBED_REASON,
       favicon_url: null,
@@ -192,7 +198,7 @@ Deno.serve(async (request) => {
         name: payload.name,
         branch: payload.branch,
         commit: payload.commit,
-        author: payload.author,
+        author,
         gallery_url: payload.galleryUrl,
         code_url: payload.codeUrl,
         handoff_url: payload.handoffUrl,

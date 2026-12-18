@@ -12,9 +12,11 @@ import { SelectionPill } from "@/components/ui/selection-pill";
 import { Textarea } from "@/components/ui/textarea";
 import { useCommentThreads } from "@/hooks/useCommentThreads";
 import { prototypesChangedEvent } from "@/hooks/usePrototypes";
+import { useCollaboration } from "@/lib/collaborators";
 import { isDemoMode } from "@/lib/demoMode";
 import { findDescriptionComment } from "@/lib/descriptionComment";
 import { addDemoComment, updateDemoCommentBody, updateDemoPrototype } from "@/lib/demoStore";
+import { isEditor } from "@/lib/permissions";
 import { launchUrl, parseStartPath } from "@/lib/startPath";
 import { supabase } from "@/lib/supabase";
 import { prototypeSurfaces, type PrototypeSurfaceId } from "@/lib/surfaces";
@@ -37,7 +39,9 @@ export function EditDetailsDialog({ prototype, descriptionComment, open, onOpenC
   const [startPath, setStartPath] = useState(prototype.start_path ?? "");
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
-  const isBuilder = Boolean(user && (user.id === prototype.owner_id || user.id === prototype.created_by));
+  // "Builder" here is the owner or an accepted collaborator: the ones who may change the thumbnail and start page.
+  const { collaborators } = useCollaboration();
+  const isBuilder = isEditor(prototype, user?.id, collaborators);
 
   useEffect(() => {
     if (!open) return;
