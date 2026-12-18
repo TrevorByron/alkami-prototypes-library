@@ -17,6 +17,17 @@ export type SystemUpdate = {
 
 export const systemUpdates: SystemUpdate[] = [
   {
+    id: "2026-12-18-collaborators",
+    date: "2026-12-18",
+    title: "Collaborators on MANTL prototypes",
+    changes: [
+      { kind: "new", text: "Owners of a prototype shared from Prototyping in MANTL can invite teammates from its page (the Collaborators button). Invitations show at the top of the library, where you can accept or decline." },
+      { kind: "new", text: "Collaborators can edit the prototype’s details, thumbnail and start page, and small avatars after the owner’s name show who is working on it." },
+      { kind: "improved", text: "Prototypes you collaborate on no longer count toward Window Shopper, since you are one of their builders." },
+      { kind: "fixed", text: "When someone else shares a prototype again from Prototyping in MANTL, it stays with its owner instead of moving to whoever shared last." },
+    ],
+  },
+  {
     id: "2026-12-10-dark-mode",
     date: "2026-12-10",
     title: "Dark mode and calmer previews",
