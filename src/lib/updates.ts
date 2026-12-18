@@ -17,6 +17,15 @@ export type SystemUpdate = {
 
 export const systemUpdates: SystemUpdate[] = [
   {
+    id: "2026-12-18-list-view-mid-widths",
+    date: "2026-12-18",
+    title: "Roomier list view on laptops and tablets",
+    changes: [
+      { kind: "fixed", text: "On medium-width screens (roughly a small laptop window or a tablet), list rows were squeezed so names were cut to a few letters and the “Updated …” line ran underneath other columns. Names now keep a readable width and long owner names shorten instead of overlapping." },
+      { kind: "improved", text: "In list view the tags column now appears on wide screens only, so there is more room for names on smaller ones." },
+    ],
+  },
+  {
     id: "2026-12-10-dark-mode",
     date: "2026-12-10",
     title: "Dark mode and calmer previews",

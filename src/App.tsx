@@ -405,7 +405,7 @@ function PrototypeCard({ prototype, related = [], onTagsChange }: { prototype: P
 // The same prototype as a row, for scanning many at once: a small preview, the
 // name with who and when, its tags, activity, and the same ways in as the card.
 // The thumbnail is a still image or a plain tile (never a live frame), so a long
-// list stays light. On a narrow screen the tags hide and the actions wrap below.
+// list stays light. The tags hide first (below xl), then the counts, then the actions wrap below.
 function PrototypeRow({ prototype, related = [], onTagsChange }: { prototype: PrototypeSummary; related?: PrototypeSummary[]; onTagsChange: (tags: string[]) => void }) {
   const [editOpen, setEditOpen] = useState(false);
   const { owned, viewerUrl, comments, unread, views, isNew, basedOn, parent, parentUrl, newTabOnly, asleep } = usePrototypeFacts(prototype, related);
@@ -428,12 +428,12 @@ function PrototypeRow({ prototype, related = [], onTagsChange }: { prototype: Pr
           <UserAvatar id={prototype.owner_id} name={prototype.owner_name} className="h-5 w-5 text-[10px]" />
           <span className="truncate" title={prototype.source === "mantl" && prototype.source_meta?.author ? `Shared from GitHub as ${prototype.source_meta.author}` : undefined}>{displayName(prototype.owner_name)}</span>
           <span aria-hidden>·</span>
-          <span className="shrink-0" title={`Last updated ${formatExact(lastUpdatedAt(prototype))}`}>Updated {formatRelativeTime(lastUpdatedAt(prototype))}</span>
+          <span className="min-w-0 truncate" title={`Last updated ${formatExact(lastUpdatedAt(prototype))}`}>Updated {formatRelativeTime(lastUpdatedAt(prototype))}</span>
         </div>
         {asleep ? <p className="tone flex min-w-0 items-center gap-1 text-xs text-abyss-5"><Moon className="h-3.5 w-3.5 shrink-0" /><span className="truncate">{sleepHint(prototype)}</span></p> : null}
         {basedOn ? <p className="tone truncate text-xs text-abyss-5">Based on {parent ? <Link to={parentUrl!} className="text-marine-5 hover:underline">{parent.name}</Link> : parentUrl ? <a href={parentUrl} target="_blank" rel="noopener noreferrer" className="text-marine-5 hover:underline">{basedOn}</a> : basedOn}</p> : null}
       </div>
-      <div className="tone hidden w-52 shrink-0 flex-col items-start gap-1 lg:flex" aria-label={tags.length ? "Tags" : undefined}>
+      <div className="tone hidden w-52 shrink-0 flex-col items-start gap-1 xl:flex" aria-label={tags.length ? "Tags" : undefined}>
         {tags.slice(0, 2).map((tag, index) => <div key={tag.id} className="flex max-w-full items-center gap-1">
           <span className="inline-flex h-6 min-w-0 items-center gap-1 whitespace-nowrap rounded border border-carbon-5 bg-abyss-0 px-2 text-xs text-abyss-9" title={tag.hint}><span aria-hidden>{tag.emoji}</span>{tag.label}</span>
           {index === 1 && tags.length > 2 ? <span tabIndex={0} className="inline-flex h-6 shrink-0 items-center rounded border border-carbon-5 bg-carbon-1 px-2 text-xs text-abyss-5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-marine-2" title={tags.slice(2).map((tag) => tag.label).join(", ")} aria-label={`${tags.length - 2} more tags: ${tags.slice(2).map((tag) => tag.label).join(", ")}`}>+{tags.length - 2}</span> : null}
@@ -443,7 +443,7 @@ function PrototypeRow({ prototype, related = [], onTagsChange }: { prototype: Pr
         {comments || newTabOnly ? <Link to={viewerUrl} className="flex items-center gap-1 hover:text-marine-5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-marine-2" aria-label={`${comments} comments${unread ? `, ${unread} new` : ""}`}><MessageSquare className="h-3.5 w-3.5" />{comments}{unread ? <span className="pixel-notch bg-marine-5 px-1 text-[10px] leading-4 text-abyss-0">{unread} new</span> : null}</Link> : <span className="invisible flex items-center gap-1" aria-hidden><MessageSquare className="h-3.5 w-3.5" />0</span>}
         {views ? <span className="hidden items-center gap-1 md:flex" title={`${views} ${views === 1 ? "person has" : "people have"} opened this`}><Eye className="h-3.5 w-3.5" />{views}</span> : <span className="invisible hidden items-center gap-1 md:flex" aria-hidden><Eye className="h-3.5 w-3.5" />0</span>}
       </div>
-      <div className="flex shrink-0 items-center gap-2 max-sm:w-full max-sm:pl-[120px] sm:ml-auto sm:justify-end md:w-[20rem] lg:w-[22rem] [&_svg]:!h-4 [&_svg]:!w-4">
+      <div className="flex shrink-0 items-center gap-2 max-sm:w-full max-sm:pl-[120px] sm:ml-auto sm:justify-end md:w-[17rem] lg:w-[19rem] xl:w-[22rem] [&_svg]:!h-4 [&_svg]:!w-4">
         {owned ? <Button variant="ghost" size="sm" className="min-h-7 px-2" aria-label={`Edit details for ${prototype.name}`} title="Edit details" onClick={() => setEditOpen(true)}><Pencil /></Button> : null}
         {newTabOnly ? <span className="[&_button]:min-h-7 [&_button]:px-2"><TagButton prototypeId={prototype.id} tags={prototype.tags} onChange={onTagsChange} /></span> : null}
         {newTabOnly ? <NewTabLinks prototype={prototype} /> : <>
