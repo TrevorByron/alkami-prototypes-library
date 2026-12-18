@@ -30,6 +30,8 @@ import { usePrototypes } from "@/hooks/usePrototypes";
 import { recordView, startLibraryVisit, unreadCount } from "@/lib/activity";
 import { isDemoMode } from "@/lib/demoMode";
 import { loadAvatarDirectory } from "@/lib/avatars";
+import { loadCollaboration, useCollaboration } from "@/lib/collaborators";
+import { isEditor } from "@/lib/permissions";
 import { recordEasterEgg, recordVisit } from "@/lib/tracking";
 import { detectPlatform, opensInNewTabOnly } from "@/lib/platforms";
 import { displayName } from "@/lib/names";
@@ -50,6 +52,7 @@ function App() {
   useEffect(() => { if (user) void recordVisit(); }, [user]);
   // Everyone's picture by id, so avatars shown only by id (prototype owners) can show a photo.
   useEffect(() => { if (user) void loadAvatarDirectory(); }, [user]);
+  useEffect(() => { if (user) void loadCollaboration(); }, [user]);
 
   return (
     <div>
@@ -334,8 +337,9 @@ function LibraryGroup({ title, count, description, descriptionAsTip = false, mar
 // What a library card and a list row both need to know about a prototype.
 function usePrototypeFacts(prototype: PrototypeSummary, related: PrototypeSummary[]) {
   const { user } = useAuth();
-  // Owners (and the member who added it) can edit details straight from the gallery.
-  const owned = Boolean(user && (user.id === prototype.owner_id || user.id === prototype.created_by));
+  // Owners, the member who added it, and accepted collaborators can edit details straight from the gallery.
+  const { collaborators } = useCollaboration();
+  const canEdit = isEditor(prototype, user?.id, collaborators);
   const platform = detectPlatform(prototype.url, prototype.embed_mode);
   const viewerUrl = `/p/${prototype.id}`;
   const comments = prototype.comment_times?.length ?? prototype.open_comment_count;
@@ -356,12 +360,12 @@ function usePrototypeFacts(prototype: PrototypeSummary, related: PrototypeSummar
   const newTabOnly = opensInNewTabOnly(prototype);
   // Prototyping in MANTL took the preview down after 30 idle days; opening it wakes it.
   const asleep = isAsleep(prototype);
-  return { owned, platform, viewerUrl, comments, unread, views, isNew, basedOn, parent, parentUrl, newTabOnly, asleep };
+  return { canEdit, platform, viewerUrl, comments, unread, views, isNew, basedOn, parent, parentUrl, newTabOnly, asleep };
 }
 
 function PrototypeCard({ prototype, related = [], onTagsChange }: { prototype: PrototypeSummary; related?: PrototypeSummary[]; onTagsChange: (tags: string[]) => void }) {
   const [editOpen, setEditOpen] = useState(false);
-  const { owned, platform, viewerUrl, comments, unread, views, isNew, basedOn, parent, parentUrl, newTabOnly, asleep } = usePrototypeFacts(prototype, related);
+  const { canEdit, platform, viewerUrl, comments, unread, views, isNew, basedOn, parent, parentUrl, newTabOnly, asleep } = usePrototypeFacts(prototype, related);
   // The card no longer clips (its keycaps' tooltips rise above it), so the preview rounds its own top corners.
   const previewClass = "tone preview-lift relative block h-44 overflow-hidden rounded-t-[6px] border-b-2 border-carbon-2 bg-carbon-1 focus-visible:outline-none";
   const preview = <>
@@ -378,7 +382,7 @@ function PrototypeCard({ prototype, related = [], onTagsChange }: { prototype: P
       <div className="flex flex-1 flex-col gap-1.5 px-5 pb-4 pt-3">
         <div className="flex min-w-0 items-center justify-between gap-2">
           <h3 className="truncate text-base leading-5 text-abyss-9">{newTabOnly ? <Link to={viewerUrl} className="hover:text-marine-5 hover:underline focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-marine-2">{prototype.name}</Link> : prototype.name}</h3>
-          {owned || newTabOnly ? <div className="flex shrink-0 items-center gap-1 [&_button]:min-h-7 [&_button]:px-2 [&_svg]:!h-4 [&_svg]:!w-4">{owned ? <Button variant="ghost" size="sm" aria-label={`Edit details for ${prototype.name}`} title="Edit details" onClick={() => setEditOpen(true)}><Pencil /></Button> : null}{newTabOnly ? <TagButton prototypeId={prototype.id} tags={prototype.tags} onChange={onTagsChange} /> : null}</div> : null}
+          {canEdit || newTabOnly ? <div className="flex shrink-0 items-center gap-1 [&_button]:min-h-7 [&_button]:px-2 [&_svg]:!h-4 [&_svg]:!w-4">{canEdit ? <Button variant="ghost" size="sm" aria-label={`Edit details for ${prototype.name}`} title="Edit details" onClick={() => setEditOpen(true)}><Pencil /></Button> : null}{newTabOnly ? <TagButton prototypeId={prototype.id} tags={prototype.tags} onChange={onTagsChange} /> : null}</div> : null}
         </div>
         <div className="tone flex min-w-0 items-center gap-1.5 text-xs text-abyss-5">
           <UserAvatar id={prototype.owner_id} name={prototype.owner_name} className="h-5 w-5 text-[10px]" />
@@ -408,7 +412,7 @@ function PrototypeCard({ prototype, related = [], onTagsChange }: { prototype: P
 // list stays light. On a narrow screen the tags hide and the actions wrap below.
 function PrototypeRow({ prototype, related = [], onTagsChange }: { prototype: PrototypeSummary; related?: PrototypeSummary[]; onTagsChange: (tags: string[]) => void }) {
   const [editOpen, setEditOpen] = useState(false);
-  const { owned, viewerUrl, comments, unread, views, isNew, basedOn, parent, parentUrl, newTabOnly, asleep } = usePrototypeFacts(prototype, related);
+  const { canEdit, viewerUrl, comments, unread, views, isNew, basedOn, parent, parentUrl, newTabOnly, asleep } = usePrototypeFacts(prototype, related);
   const thumbnail = thumbnailOf(prototype);
   const thumbClass = "tone preview-lift relative block h-[58px] w-[104px] shrink-0 overflow-hidden rounded-md border-2 border-carbon-2 bg-carbon-1 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-marine-2";
   const thumb = <>
@@ -444,7 +448,7 @@ function PrototypeRow({ prototype, related = [], onTagsChange }: { prototype: Pr
         {views ? <span className="hidden items-center gap-1 md:flex" title={`${views} ${views === 1 ? "person has" : "people have"} opened this`}><Eye className="h-3.5 w-3.5" />{views}</span> : <span className="invisible hidden items-center gap-1 md:flex" aria-hidden><Eye className="h-3.5 w-3.5" />0</span>}
       </div>
       <div className="flex shrink-0 items-center gap-2 max-sm:w-full max-sm:pl-[120px] sm:ml-auto sm:justify-end md:w-[20rem] lg:w-[22rem] [&_svg]:!h-4 [&_svg]:!w-4">
-        {owned ? <Button variant="ghost" size="sm" className="min-h-7 px-2" aria-label={`Edit details for ${prototype.name}`} title="Edit details" onClick={() => setEditOpen(true)}><Pencil /></Button> : null}
+        {canEdit ? <Button variant="ghost" size="sm" className="min-h-7 px-2" aria-label={`Edit details for ${prototype.name}`} title="Edit details" onClick={() => setEditOpen(true)}><Pencil /></Button> : null}
         {newTabOnly ? <span className="[&_button]:min-h-7 [&_button]:px-2"><TagButton prototypeId={prototype.id} tags={prototype.tags} onChange={onTagsChange} /></span> : null}
         {newTabOnly ? <NewTabLinks prototype={prototype} /> : <>
           <Button asChild><Link to={viewerUrl}>Open</Link></Button>
