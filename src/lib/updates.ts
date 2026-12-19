@@ -17,6 +17,14 @@ export type SystemUpdate = {
 
 export const systemUpdates: SystemUpdate[] = [
   {
+    id: "2026-12-19-dialog-overflow",
+    date: "2026-12-19",
+    title: "Dialogs no longer scroll sideways",
+    changes: [
+      { kind: "fixed", text: "The Collaborators dialog could grow wider than its window and scroll sideways when a member had a long name or email. Dialogs now keep to their own width." },
+    ],
+  },
+  {
     id: "2026-12-18-collaborators",
     date: "2026-12-18",
     title: "Collaborators on MANTL prototypes",
